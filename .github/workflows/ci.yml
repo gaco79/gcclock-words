@@ -9,10 +9,19 @@ on:
 jobs:
   build:
     name: Check linting
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Check linting
-        run: |
-          npm install
-          npm run check
+        run: pnpm run check
+      - name: Run tests
+        run: pnpm test

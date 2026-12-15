@@ -65,7 +65,7 @@ To develop the card:
 
 - Clone this repository
 - Run `docker compose up -d` from the cloned directory
-- Run `npm start`
+- Run `pnpm start`
 - Browse to `http://localhost:8123/` and configure your home assistant development build
 - Add the card to a dashboard as described above
 

@@ -4,7 +4,7 @@
 // Usage: pnpm release [version] [--dry-run] [--no-push]
 // With no version, git-cliff works out the next one from conventional commits.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -16,8 +16,6 @@ const push = !flags.has('--no-push');
 const run = (cmd, cmdArgs, opts = {}) =>
   execFileSync(cmd, cmdArgs, {
     encoding: 'utf8',
-    // Only npm needs a shell (npm.cmd) on Windows; a shell would split git's message args on spaces.
-    shell: process.platform === 'win32' && cmd === 'npm',
     ...opts,
   }).trim();
 const git = (...a) => run('git', a);
@@ -46,7 +44,9 @@ const notes = cliff('--unreleased', '--tag', version, '--strip', 'header');
 console.log(`Releasing ${version}\n\n${notes}\n`);
 if (dryRun) process.exit(0);
 
-run('npm', ['pkg', 'set', `version=${version}`]);
+// Edit the version in place so the file's formatting and line endings are untouched.
+const pkg = readFileSync('package.json', 'utf8');
+writeFileSync('package.json', pkg.replace(/("version":\s*")[^"]*(")/, `$1${version}$2`));
 cliff('--tag', version, '--output', 'CHANGELOG.md');
 git('add', 'package.json', 'CHANGELOG.md');
 git('commit', '-m', `chore: release ${version}`);

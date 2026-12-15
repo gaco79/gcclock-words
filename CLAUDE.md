@@ -17,10 +17,11 @@ Use **pnpm** locally.
 
 - `pnpm run build` – `check` (ESLint + Prettier) then Rollup
 - `pnpm run check` – lint and format check only
+- `pnpm test` – Vitest unit tests (`src/**/*.test.ts`: clock logic for every language, `resolveLanguage`, card actions); `pnpm test:watch` to watch
 - `pnpm run format` – ESLint `--fix` and Prettier `--write`
 - `pnpm start` – Rollup watch build to `dist/` (uses `rollup.config.dev.js`)
 
-CI (`.github/workflows/ci.yml`) and the release workflow use `npm install`, not pnpm, so they ignore `pnpm-lock.yaml`.
+CI (`ci.yml`) and the release workflow (`cd.yml`) install with pnpm and `--frozen-lockfile`, so commit `pnpm-lock.yaml` with any dependency change.
 
 ## Dev environment
 
@@ -32,7 +33,7 @@ CI (`.github/workflows/ci.yml`) and the release workflow use `npm install`, not 
 
 ## Pinned versions and gotchas
 
-- **Keep `typescript` on 5.x.** TypeScript 7 breaks `@rollup/plugin-typescript` (`reading 'ES2015'`) and removes `moduleResolution: node10`. Don't use `pnpm update --latest` on it blindly.
+- **Keep `typescript` on 5.x.** TypeScript 7 breaks `@rollup/plugin-typescript` (`reading 'ES2015'`). Don't use `pnpm update --latest` on it blindly.
 - `eslint` must stay a direct devDependency; pnpm doesn't hoist it.
 - npm scripts use double-quoted globs (`\"src/**/*.ts\"`) so they work in Windows `cmd`.
 - Lint `src` only. Never lint `dist/`: the minified bundle gives ~150 bogus errors (`eslint.config.js` ignores it). Run `eslint "src/**/*.ts"`, not `eslint . --fix`.
@@ -51,7 +52,7 @@ CI (`.github/workflows/ci.yml`) and the release workflow use `npm install`, not 
 Ask for confirmation before merging. After the user gives the go-ahead, in this order:
 
 1. Run `/code-review`. Fix what it finds.
-2. Run `pnpm run build` (lint, format check and bundle). Check the card and editor in the dev HA instance if the change touches them.
+2. Run `pnpm test` and `pnpm run build` (lint, format check and bundle). Check the card and editor in the dev HA instance if the change touches them.
 3. Run `pnpm release` on the PR's branch (never on `main`; no separate release branch or PR). It picks the version from the Conventional Commits since the last stable tag (`git cliff --bumped-version`; pass a version to override), bumps `package.json`, regenerates `CHANGELOG.md`, commits `chore: release <version>`, and creates an annotated tag (no `v` prefix) whose message holds that release's notes. Skip this step for a PR with no user-facing change (docs/chore only) if git-cliff reports no bump. Use `--dry-run` to preview the notes.
 4. Push with `git push --follow-tags`. `pnpm release` already does this unless you pass `--no-push`. The tag triggers `.github/workflows/cd.yml`, which builds and creates a **draft** GitHub release with `dist/gcclock-words.js` and the git-cliff notes (marked pre-release only for tags containing `-`).
 5. Merge with a merge commit, never squash or rebase, which would orphan the tag.

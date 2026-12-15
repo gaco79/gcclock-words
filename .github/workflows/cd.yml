@@ -32,10 +32,17 @@ jobs:
           fi
           echo "PRERELEASE=$([[ "$TAG" == *-* ]] && echo true || echo false)" >> "$GITHUB_ENV"
           cat RELEASE_NOTES.md
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
       - name: Build the file
         run: |
-          npm install
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm run build
       - name: Create draft release
         uses: softprops/action-gh-release@v2
         with:

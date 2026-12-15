@@ -4,6 +4,37 @@ All notable changes to this project are documented in this file. It is generated
 
 ⚠️ The project is still under active development. Until `1.0.0`, breaking changes can be included in MINOR versions.
 
+## [0.0.13] - 2026-12-15
+
+### Bug Fixes
+
+- **card:** Fix action handling and stop re-rendering on every hass update ([5829cd7](https://github.com/gaco79/gcclock-words/commit/5829cd75253dc4e68e0929ef5ccf4c7363d787aa))
+- **card:** Improve language handling, styling and editor, and size the card to fit ([2613991](https://github.com/gaco79/gcclock-words/commit/2613991ae14a3ec36f050bee33494f39bd339079))
+- **card:** Guard language lookup against prototype keys and getCardSize before setConfig ([4a12ad5](https://github.com/gaco79/gcclock-words/commit/4a12ad589270f33e0752a3118664606ede13e845))
+- **lang/de:** Move 'ein uhr' to the next hour from :58 ([c4c1de9](https://github.com/gaco79/gcclock-words/commit/c4c1de99bdeda485733b0004e626c301b5313b4c))
+
+### Documentation
+
+- Add code review findings ([e07a09c](https://github.com/gaco79/gcclock-words/commit/e07a09c55d91ec188eb256b8b0f2a0caa6dc8d0d))
+- Mark review findings as fixed ([92ff6f4](https://github.com/gaco79/gcclock-words/commit/92ff6f400aa6e642d4048b970d3ec70bf58d30e9))
+- Document pnpm test in CLAUDE.md ([9c778d8](https://github.com/gaco79/gcclock-words/commit/9c778d8940d5dd8f3d5a264ed2073849b98bfecf))
+
+### Miscellaneous
+
+- Tighten typing, tidy styles and align the clock tick to the minute ([9d5ec9a](https://github.com/gaco79/gcclock-words/commit/9d5ec9a4808633218b54b3e1aec448e57f690ceb))
+- Install with pnpm and its lockfile ([3704c43](https://github.com/gaco79/gcclock-words/commit/3704c43c5d11d139e02730ae7a5be71bead6a5f0))
+- Build the release with pnpm and its lockfile ([62e510d](https://github.com/gaco79/gcclock-words/commit/62e510d9ef16b4f50a1f4276aecc66e65312c27b))
+- Use pnpm in package scripts and the release script ([f978f21](https://github.com/gaco79/gcclock-words/commit/f978f21d19e15dc3fa867d188d12ba7bcdc75aed))
+- Run the check job on ubuntu-slim ([53a1676](https://github.com/gaco79/gcclock-words/commit/53a16765a003b37113d27251640095dfb8cab3f4))
+- Use bundler module resolution in tsconfig ([22d0048](https://github.com/gaco79/gcclock-words/commit/22d0048ff440efc85ff1a8112c1e23b110809500))
+
+### Refactor
+
+- **card:** Extract the active-word calculation into clock.ts ([b68d0f7](https://github.com/gaco79/gcclock-words/commit/b68d0f799b4fd4a671c85285f40bba20072bd59f))
+
+### Testing
+
+- Add vitest and unit tests for the clock logic, languages and card actions ([e6e23f0](https://github.com/gaco79/gcclock-words/commit/e6e23f0e140691935097e2c0e044c7ef94349390))
 ## [0.0.12] - 2026-12-15
 
 ### Bug Fixes
