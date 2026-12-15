@@ -1,6 +1,6 @@
 {
   "name": "gcclock-words",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "Clock card for Home Assistant Lovelace UI. Displays the time in words.",
   "keywords": [
     "home-assistant",
@@ -33,7 +33,6 @@
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^10.17.0",
     "prettier": "3.10.3",
-    "release-it": "^21.2.0",
     "rollup": "^4.71.0",
     "tslib": "^2.9.1",
     "typescript": "^5.9.3",
@@ -45,6 +44,7 @@
     "rollup": "rollup -c",
     "format": "eslint \"src/**/*.ts\" --fix && prettier --config .prettierrc \"src/**/*.ts\" --write",
     "start": "rollup -c rollup.config.dev.js --watch -m",
-    "release": "npm run check && release-it"
+    "changelog": "git cliff -o CHANGELOG.md",
+    "release": "npm run check && node scripts/release.mjs"
   }
 }

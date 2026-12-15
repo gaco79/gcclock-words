@@ -6,51 +6,41 @@ on:
       - '*.*.*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   cd:
     runs-on: ubuntu-latest
-    outputs:
-      release_body: ${{ steps.release.outputs.RELEASE_BODY }}
     steps:
-      - name: Set the release version
-        shell: bash
-        run: echo "RELEASE_VERSION=${GITHUB_REF:10}" >> $GITHUB_ENV
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Create changes
-        shell: bash
-        run: touch CHANGES.md
-      - name: Generate a changelog
-        uses: orhun/git-cliff-action@v1
-        id: git-cliff
-        with:
-          config: cliff.toml
-          args: -vv --latest --strip header
-        env:
-          OUTPUT: CHANGES.md
-      - name: Set the release body
-        id: release
+      - name: Install git-cliff
+        uses: taiki-e/install-action@git-cliff
+      - name: Generate release notes
         shell: bash
         run: |
-          r=$(cat ${{ steps.git-cliff.outputs.changelog }})
-          r="${r//'%'/'%25'}"     # Multiline escape sequences for %
-          r="${r//$'\n'/'%0A'}"   # Multiline escape sequences for '\n'
-          r="${r//$'\r'/'%0D'}"   # Multiline escape sequences for '\r'
-          echo "RELEASE_BODY=$r" >> $GITHUB_OUTPUT
+          TAG="${GITHUB_REF_NAME}"
+          # Stable tags: notes for that release. Pre-release tags are not in the
+          # changelog, so use everything since the last stable release.
+          if [[ "$TAG" == *-* ]]; then
+            git cliff --unreleased --tag "$TAG" --strip header -o RELEASE_NOTES.md
+          else
+            git cliff --latest --strip header -o RELEASE_NOTES.md
+          fi
+          echo "PRERELEASE=$([[ "$TAG" == *-* ]] && echo true || echo false)" >> "$GITHUB_ENV"
+          cat RELEASE_NOTES.md
       - name: Build the file
         run: |
           npm install
           npm run build
-      - name: Upload the release file
-        uses: svenstaro/upload-release-action@v2
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: dist/gcclock-words.js
-          asset_name: 'gcclock-words.js'
-          tag: ${{ github.ref }}
-          release_name: 'Release v${{ env.RELEASE_VERSION }}'
-          body: ${{ steps.release.outputs.RELEASE_BODY }}
+          name: 'Release ${{ github.ref_name }}'
+          body_path: RELEASE_NOTES.md
+          files: dist/gcclock-words.js
           draft: true
-          prerelease: true
+          prerelease: ${{ env.PRERELEASE == 'true' }}
