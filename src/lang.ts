@@ -40,7 +40,7 @@ export const LINE_DEFS: Record<string, ClockDefinition> = {
  * `en-US` -> `en-GB`). Returns undefined when the language is not supported.
  */
 export function resolveLanguage(lang: string): string | undefined {
-  if (lang in LINE_DEFS) return lang;
+  if (Object.prototype.hasOwnProperty.call(LINE_DEFS, lang)) return lang;
   const base = lang.split(/[-_]/)[0].toLowerCase();
   return Object.keys(LINE_DEFS).find((key) => key.split('-')[0].toLowerCase() === base);
 }

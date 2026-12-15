@@ -302,7 +302,7 @@ export class GcClockWords extends LitElement {
   // The height of your card. Home Assistant uses this to automatically
   // distribute all cards over the available columns (masonry view).
   getCardSize(): number {
-    return this._lineDefs.lines.length;
+    return this.config ? this._lineDefs.lines.length : 7;
   }
 
   // Sizing hints for the sections view. The clock's height follows its width (the text is sized
