@@ -3,13 +3,15 @@ import { LINE_DEFS } from './lang';
 
 import { version } from '../package.json';
 
-import { HomeAssistant, LovelaceCardEditor, navigate } from 'custom-card-helpers';
-import { customElement, property, state } from 'lit/decorators.js';
-import { CSSResult, html, LitElement, PropertyValues, TemplateResult } from 'lit';
+import { ActionConfig, fireEvent, HomeAssistant, LovelaceCardEditor } from 'custom-card-helpers';
+import { customElement, state } from 'lit/decorators.js';
+import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
 import { DEFAULT_CONFIG } from './const';
 import styles from './style';
 import { GcclockWordsCardConfig } from './types/config';
+
+const roundToFive = (minute: number): number => 5 * Math.round(minute / 5);
 
 @customElement('gcclock-words')
 export class GcClockWords extends LitElement {
@@ -17,20 +19,21 @@ export class GcClockWords extends LitElement {
     return document.createElement('gcclock-words-editor');
   }
 
-  @property({ attribute: false }) public _hass!: HomeAssistant;
+  // Deliberately not a reactive property: hass updates fire on every entity state change in
+  // Home Assistant, and the card only needs to re-render when the displayed time changes.
+  private _hass?: HomeAssistant;
   @state() private config!: GcclockWordsCardConfig;
 
-  @state() private lastUpdateMinutes = 0;
-  @state() private currentTime!: number[];
-
+  private currentTime: [number, number] = [-1, -1];
   private timer?: number;
   @state() activeStyle!: string;
   @state() inactiveStyle!: string;
 
-  _dblClickTimeout: NodeJS.Timeout | null = null;
-  _dblClickDuration = 250;
-  _holdTimeout: NodeJS.Timeout | null = null;
-  _holdDuration = 500;
+  private _dblClickTimeout?: ReturnType<typeof setTimeout>;
+  private _holdTimeout?: ReturnType<typeof setTimeout>;
+  private _held = false;
+  private readonly _dblClickDuration = 250;
+  private readonly _holdDuration = 500;
 
   // #region Setup
 
@@ -39,8 +42,11 @@ export class GcClockWords extends LitElement {
    * @param hass The new hass.
    */
   public set hass(hass: HomeAssistant) {
-    this.updateData();
     this._hass = hass;
+  }
+
+  public get hass(): HomeAssistant | undefined {
+    return this._hass;
   }
 
   /**
@@ -90,20 +96,25 @@ export class GcClockWords extends LitElement {
   }
 
   private updateData(): void {
+    if (!this.config) return;
+
+    let hour: number;
+    let minute: number;
     if (this.config.hour !== undefined && this.config.minute !== undefined) {
-      this.currentTime = [this.config.hour, this.config.minute];
+      hour = this.config.hour;
+      minute = this.config.minute;
     } else {
       const dateTime = new Date();
-      this.currentTime = [dateTime.getHours(), dateTime.getMinutes()];
+      hour = dateTime.getHours();
+      minute = dateTime.getMinutes();
     }
 
-    //for testing
-    //this.currentTime = [0, 30];
-
-    // Only request update if minutes changed
-    if (this.currentTime[1] != this.lastUpdateMinutes) {
-      this.lastUpdateMinutes = this.currentTime[1];
-
+    // The display depends only on the hour and the minute rounded to 5, so only
+    // re-render when one of those changes.
+    const [prevHour, prevMinute] = this.currentTime;
+    const changed = hour !== prevHour || roundToFive(minute) !== roundToFive(prevMinute);
+    this.currentTime = [hour, minute];
+    if (changed) {
       this.requestUpdate();
     }
   }
@@ -119,12 +130,6 @@ export class GcClockWords extends LitElement {
     this.updateData();
   }
 
-  protected firstUpdated(_changedProperties: PropertyValues): void {
-    super.firstUpdated(_changedProperties);
-
-    this._setupEventHandlers();
-  }
-
   public disconnectedCallback(): void {
     super.disconnectedCallback();
 
@@ -133,117 +138,77 @@ export class GcClockWords extends LitElement {
       this.timer = undefined;
     }
 
-    this._removeEventHandlers();
+    this._clearHoldTimer();
+    this._clearDblClickTimer();
   }
 
   // #endregion
 
   // #region Event Handlers
 
-  _setupEventHandlers() {
-    const card = this.shadowRoot?.querySelector('ha-card');
-    if (!card) return;
-
-    card.addEventListener('click', this._onClick.bind(this));
-
-    card.addEventListener('mousedown', this._onMouseDown.bind(this));
-    card.addEventListener('mouseup', this._onMouseUp.bind(this));
-    card.addEventListener('touchstart', this._onTouchStart.bind(this), { passive: true });
-    card.addEventListener('touchend', this._onTouchEnd.bind(this));
+  private get _actions(): NonNullable<GcclockWordsCardConfig['actions']> {
+    return this.config.actions ?? {};
   }
 
-  _onClick() {
+  private _hasAction(config?: ActionConfig): boolean {
+    return !!config && config.action !== 'none';
+  }
+
+  /** Delegates to Home Assistant's own action handler (all action types, confirmation, etc.). */
+  private _fireAction(action: 'tap' | 'hold' | 'double_tap'): void {
+    fireEvent(this, 'hass-action', { config: this._actions, action });
+  }
+
+  private _onClick(): void {
+    // A long press ends in a click; the hold action has already handled it.
+    if (this._held) {
+      this._held = false;
+      return;
+    }
+
+    const { tap_action, double_tap_action } = this._actions;
+
+    if (!this._hasAction(double_tap_action)) {
+      if (this._hasAction(tap_action)) this._fireAction('tap');
+      return;
+    }
+
     if (this._dblClickTimeout) {
-      // This is a double click
-      clearTimeout(this._dblClickTimeout);
-      this._dblClickTimeout = null;
-      if (this.config.actions.double_tap_action) {
-        this._handleActionConfig(this.config.actions.double_tap_action);
-      }
+      this._clearDblClickTimer();
+      this._fireAction('double_tap');
     } else {
-      // This might be a single click or first click of a double click
-      this._dblClickTimeout = setTimeout(async () => {
-        this._dblClickTimeout = null;
-        if (this.config.actions.tap_action) {
-          await this._handleActionConfig(this.config.actions.tap_action);
-        }
-      }, this._dblClickDuration); // Wait for potential second click
+      // Might be a single tap or the first half of a double tap: wait for a second one.
+      this._dblClickTimeout = setTimeout(() => {
+        this._dblClickTimeout = undefined;
+        if (this._hasAction(tap_action)) this._fireAction('tap');
+      }, this._dblClickDuration);
     }
   }
 
-  _onMouseDown() {
-    this._startHoldTimer();
-  }
-
-  _onMouseUp() {
+  private _onPointerDown(): void {
     this._clearHoldTimer();
-  }
+    this._held = false;
+    if (!this._hasAction(this._actions.hold_action)) return;
 
-  _onTouchStart() {
-    this._startHoldTimer();
-  }
-
-  _onTouchEnd() {
-    this._clearHoldTimer();
-  }
-
-  _startHoldTimer() {
-    this._clearHoldTimer();
     this._holdTimeout = setTimeout(() => {
-      console.log('hold');
-      this._holdTimeout = null;
-      if (this.config.hold_action) {
-        this._handleActionConfig(this.config.actions.hold_action);
-      }
+      this._holdTimeout = undefined;
+      this._held = true;
+      this._fireAction('hold');
     }, this._holdDuration);
   }
 
-  _clearHoldTimer() {
+  private _clearHoldTimer(): void {
     if (this._holdTimeout) {
       clearTimeout(this._holdTimeout);
-      this._holdTimeout = null;
+      this._holdTimeout = undefined;
     }
   }
 
-  async _handleActionConfig(actionConfig) {
-    if (!actionConfig) return;
-    //console.log('_handleActionConfig', actionConfig);
-
-    switch (actionConfig.action) {
-      case 'perform-action':
-        if (actionConfig.perform_action) {
-          const [domain, service] = actionConfig.perform_action.split('.');
-          await this._hass.callService(
-            domain,
-            service,
-            actionConfig.data || {},
-            actionConfig.target || {}
-          );
-        }
-        break;
-      case 'url':
-        if (actionConfig.url_path) {
-          window.open(actionConfig.url_path);
-        }
-        break;
-      case 'navigate':
-        if (actionConfig.navigation_path) {
-          navigate(this, actionConfig.navigation_path);
-        }
-        break;
-      // Add other action handlers as needed
+  private _clearDblClickTimer(): void {
+    if (this._dblClickTimeout) {
+      clearTimeout(this._dblClickTimeout);
+      this._dblClickTimeout = undefined;
     }
-  }
-
-  _removeEventHandlers() {
-    const card = this.shadowRoot?.querySelector('ha-card');
-    if (!card) return;
-
-    card.removeEventListener('click', this._onClick.bind(this));
-    card.removeEventListener('mousedown', this._onMouseDown.bind(this));
-    card.removeEventListener('mouseup', this._onMouseUp.bind(this));
-    card.removeEventListener('touchstart', this._onTouchStart.bind(this));
-    card.removeEventListener('touchend', this._onTouchEnd.bind(this));
   }
 
   // #endregion
@@ -266,7 +231,7 @@ export class GcClockWords extends LitElement {
   }
 
   get min5(): number {
-    return 5 * Math.round(this.currentTime[1] / 5);
+    return roundToFive(this.currentTime[1]);
   }
 
   // #endregion
@@ -308,10 +273,15 @@ export class GcClockWords extends LitElement {
     const lineDefs = LINE_DEFS[this._language] || LINE_DEFS['en-GB'];
 
     return html`
-      <ha-card class="gcclock-words">
-        ${lineDefs.lines.map(
-          (line, index) => html`<div class="line" key=${index}>${this.renderWords(line)}</div>`
-        )}
+      <ha-card
+        class="gcclock-words"
+        @click=${this._onClick}
+        @pointerdown=${this._onPointerDown}
+        @pointerup=${this._clearHoldTimer}
+        @pointercancel=${this._clearHoldTimer}
+        @pointerleave=${this._clearHoldTimer}
+      >
+        ${lineDefs.lines.map((line) => html`<div class="line">${this.renderWords(line)}</div>`)}
       </ha-card>
     `;
   }
