@@ -39,7 +39,7 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "build": "npm run check && npm run rollup",
+    "build": "pnpm run check && pnpm run rollup",
     "check": "eslint \"src/**/*.ts\" && prettier --config .prettierrc \"src/**/*.ts\" --check",
     "rollup": "rollup -c",
     "test": "vitest run",
@@ -47,6 +47,6 @@
     "format": "eslint \"src/**/*.ts\" --fix && prettier --config .prettierrc \"src/**/*.ts\" --write",
     "start": "rollup -c rollup.config.dev.js --watch -m",
     "changelog": "git cliff -o CHANGELOG.md",
-    "release": "npm run check && node scripts/release.mjs"
+    "release": "pnpm run check && node scripts/release.mjs"
   }
 }
