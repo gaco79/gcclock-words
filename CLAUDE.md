@@ -39,13 +39,28 @@ CI (`.github/workflows/ci.yml`) and the release workflow use `npm install`, not 
 - Prettier uses `endOfLine: auto` because Windows checkouts have CRLF.
 - Dev setup is Windows + Git Bash. Use `MSYS_NO_PATHCONV=1` for `docker exec` commands with container paths.
 
-## Release
+## Git and PRs
 
-`pnpm release [version]` runs `check` then `scripts/release.mjs`: with no version, git-cliff picks the next one from conventional commits (`git cliff --bumped-version`). It bumps `package.json`, regenerates `CHANGELOG.md`, commits `chore: release <version>`, creates an annotated tag (no `v` prefix) whose message holds that release's notes, and pushes with `--follow-tags`. `--dry-run` previews the notes; `--no-push` stops before pushing. Needs a clean tree and `git-cliff` on PATH.
+- Never commit to `main`. Every change starts on a new branch off the latest `main`: `feat/*`, `fix/*` or `chore/*`.
+- Commit in small logical steps, using the message format in "Commit messages" below.
+- Open a PR for each branch with `gh pr create`, scoped to one change. The body must contain `Closes #<issue>` when the work resolves a tracked issue.
+- Keep `README.md` accurate before merge. If code and docs disagree and it isn't clear which is right, ask the user.
 
-Pushing a `*.*.*` tag triggers `.github/workflows/cd.yml`, which builds and creates a draft GitHub release with `dist/gcclock-words.js` attached and the git-cliff notes as the body (marked pre-release only for tags containing `-`). Publish the draft by hand.
+## Merging and releasing
 
-`cliff.toml` sets the changelog format; `tag_pattern` only matches stable `X.Y.Z` tags, so betas fold into the next stable entry. Commits are grouped by conventional type (`feat`, `fix`, `chore(deps...)`, ...), anything else lands in "Other", and merge commits are skipped, so use descriptive conventional-style messages (`fix(editor): ...`). `pnpm changelog` regenerates `CHANGELOG.md` without releasing.
+Ask for confirmation before merging. After the user gives the go-ahead, in this order:
+
+1. Run `/code-review`. Fix what it finds.
+2. Run `pnpm run build` (lint, format check and bundle). Check the card and editor in the dev HA instance if the change touches them.
+3. Run `pnpm release` on the PR's branch (never on `main`; no separate release branch or PR). It picks the version from the Conventional Commits since the last stable tag (`git cliff --bumped-version`; pass a version to override), bumps `package.json`, regenerates `CHANGELOG.md`, commits `chore: release <version>`, and creates an annotated tag (no `v` prefix) whose message holds that release's notes. Skip this step for a PR with no user-facing change (docs/chore only) if git-cliff reports no bump. Use `--dry-run` to preview the notes.
+4. Push with `git push --follow-tags`. `pnpm release` already does this unless you pass `--no-push`. The tag triggers `.github/workflows/cd.yml`, which builds and creates a **draft** GitHub release with `dist/gcclock-words.js` and the git-cliff notes (marked pre-release only for tags containing `-`).
+5. Merge with a merge commit, never squash or rebase, which would orphan the tag.
+6. Delete the local and remote branches.
+7. Publish the draft release on GitHub by hand. HACS serves published releases, so never publish one without the user's go-ahead.
+
+Needs a clean tree and `git-cliff` on PATH. Never push a tag you don't mean to release; to test the workflow use a throwaway tag below every real version (e.g. `0.0.0-test`), then delete the draft release and tag (`gh release delete <tag> --cleanup-tag --yes`).
+
+`cliff.toml` sets the changelog format; `tag_pattern` only matches stable `X.Y.Z` tags, so betas fold into the next stable entry. `pnpm changelog` regenerates `CHANGELOG.md` without releasing.
 
 ## Conventions
 
@@ -69,4 +84,4 @@ Commits feed the changelog and release notes via git-cliff, so use `type(scope):
 | `chore`, `ci`, `build` | Miscellaneous |
 | anything else | Other (avoid) |
 
-Use a scope where it helps (`fix(editor): ...`, `fix(lang/de): ...`). A `feat` bumps the minor version and a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) bumps the major when git-cliff computes the next version; until 1.0.0, keep breaking changes to minor bumps. Merge commits and `chore: release` commits are skipped. Don't hand-edit `CHANGELOG.md`; it is regenerated on release.
+Use a scope where it helps (`fix(editor): ...`, `fix(lang/de): ...`). A `feat` bumps the minor version and a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) bumps the major when git-cliff computes the next version; until 1.0.0, keep breaking changes to minor bumps. Merge commits and `chore: release` commits are skipped. Commits without a recognised type are skipped or land in "Other". Don't hand-edit `CHANGELOG.md`; it is regenerated on release.
