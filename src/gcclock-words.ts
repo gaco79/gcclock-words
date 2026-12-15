@@ -9,6 +9,7 @@ import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
 import { DEFAULT_CONFIG } from './const';
 import styles from './style';
+import { ClockDefinition } from './types/ClockDefinition';
 import { GcclockWordsCardConfig } from './types/config';
 
 const roundToFive = (minute: number): number => 5 * Math.round(minute / 5);
@@ -121,20 +122,25 @@ export class GcClockWords extends LitElement {
 
   public connectedCallback(): void {
     super.connectedCallback();
-    // Update time every 20 seconds
-    this.timer = window.setInterval(() => {
-      this.updateData();
-    }, 20000);
-
-    // Initial update
+    // Initial update, then tick on each minute boundary
     this.updateData();
+    this._scheduleTick();
+  }
+
+  /** Re-checks the time just after the next minute starts, rather than polling. */
+  private _scheduleTick(): void {
+    const msToNextMinute = 60000 - (Date.now() % 60000);
+    this.timer = window.setTimeout(() => {
+      this.updateData();
+      this._scheduleTick();
+    }, msToNextMinute + 50);
   }
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
 
     if (this.timer) {
-      clearInterval(this.timer);
+      clearTimeout(this.timer);
       this.timer = undefined;
     }
 
@@ -305,10 +311,24 @@ export class GcClockWords extends LitElement {
 
   static styles: CSSResult = styles;
 
+  public static getStubConfig(): Partial<GcclockWordsCardConfig> {
+    return {};
+  }
+
   // The height of your card. Home Assistant uses this to automatically
-  // distribute all cards over the available columns.
+  // distribute all cards over the available columns (masonry view).
   getCardSize(): number {
-    return 7;
+    return this._lineDefs.lines.length;
+  }
+
+  // Sizing hints for the sections view.
+  getGridOptions(): { columns: number; min_columns: number; rows: number; min_rows: number } {
+    const rows = Math.max(2, Math.ceil(this._lineDefs.lines.length / 2));
+    return { columns: 12, min_columns: 6, rows, min_rows: rows };
+  }
+
+  private get _lineDefs(): ClockDefinition {
+    return LINE_DEFS[this._language] || LINE_DEFS['en-GB'];
   }
 
   // #endregion
@@ -325,7 +345,7 @@ declare global {
   }
 }
 
-function loadCSS(url): void {
+function loadCSS(url: string): void {
   const link = document.createElement('link');
   link.type = 'text/css';
   link.rel = 'stylesheet';

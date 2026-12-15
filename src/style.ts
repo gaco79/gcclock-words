@@ -18,7 +18,7 @@ const style = css`
     border-width: var(--ha-card-border-width, 1px);
     border-style: solid;
     container-type: inline-size;
-    font-family: 'Rubik', serif;
+    font-family: 'Rubik', sans-serif;
     font-weight: 500;
     font-style: normal;
     display: flex;
@@ -44,10 +44,6 @@ const style = css`
       opacity 0.2s ease-in-out,
       color 0.2s ease-in-out;
     margin: 0;
-  }
-
-  /* Container queries for responsive sizing */
-  @container (max-width: 300px) {
   }
 `;
 

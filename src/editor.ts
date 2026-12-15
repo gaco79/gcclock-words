@@ -99,7 +99,7 @@ export class GcclockWordsEditor
     },
   ];
 
-  private _computeLabel(schema): string {
+  private _computeLabel(schema: { name: string }): string {
     //console.log('schema', schema);
 
     switch (schema.name) {
