@@ -16,12 +16,17 @@ const push = !flags.has('--no-push');
 const run = (cmd, cmdArgs, opts = {}) =>
   execFileSync(cmd, cmdArgs, {
     encoding: 'utf8',
-    shell: process.platform === 'win32',
+    // Only npm needs a shell (npm.cmd) on Windows; a shell would split git's message args on spaces.
+    shell: process.platform === 'win32' && cmd === 'npm',
     ...opts,
   }).trim();
 const git = (...a) => run('git', a);
 const cliff = (...a) => run('git', ['cliff', ...a], { stdio: ['ignore', 'pipe', 'ignore'] });
 
+if (!dryRun && git('branch', '--show-current') === 'main') {
+  console.error('Never release from main. Run this on the PR branch.');
+  process.exit(1);
+}
 if (!dryRun && git('status', '--porcelain')) {
   console.error('Working tree is not clean. Commit or stash your changes first.');
   process.exit(1);
