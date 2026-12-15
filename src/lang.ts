@@ -33,3 +33,14 @@ export const LINE_DEFS: Record<string, ClockDefinition> = {
   de,
   ru,
 };
+
+/**
+ * Finds the supported language for a Home Assistant / config language code: an exact match
+ * first, then any supported language with the same base language (e.g. `nl-BE` -> `nl`,
+ * `en-US` -> `en-GB`). Returns undefined when the language is not supported.
+ */
+export function resolveLanguage(lang: string): string | undefined {
+  if (lang in LINE_DEFS) return lang;
+  const base = lang.split(/[-_]/)[0].toLowerCase();
+  return Object.keys(LINE_DEFS).find((key) => key.split('-')[0].toLowerCase() === base);
+}

@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@lit-labs/scoped-registry-mixin':
-        specifier: ^1.0.4
-        version: 1.0.4
       color:
         specifier: ^5.0.3
         version: 5.0.3
@@ -240,9 +237,6 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
-
-  '@lit-labs/scoped-registry-mixin@1.0.4':
-    resolution: {integrity: sha512-gYeotwRwluD7RsFgU0eP48WgBMg6fIF5RXzbrjs/gwsPiJiFtal90s+x/LHIHqQ2VkubsyP+m+QAfgmOnsNhUg==}
 
   '@lit-labs/ssr-dom-shim@1.6.0':
     resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==}
@@ -1213,11 +1207,6 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
-
-  '@lit-labs/scoped-registry-mixin@1.0.4':
-    dependencies:
-      '@lit/reactive-element': 2.1.2
-      lit: 3.3.3
 
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 

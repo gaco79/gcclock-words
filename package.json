@@ -15,7 +15,6 @@
   "author": "Gareth Cooper <gareth@garethcooper.com>",
   "license": "MIT",
   "dependencies": {
-    "@lit-labs/scoped-registry-mixin": "^1.0.4",
     "color": "^5.0.3",
     "custom-card-helpers": "^2.2.1",
     "lit": "^3.3.3"
