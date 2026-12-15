@@ -20,7 +20,7 @@ Use **pnpm** locally.
 - `pnpm run format` – ESLint `--fix` and Prettier `--write`
 - `pnpm start` – Rollup watch build to `dist/` (uses `rollup.config.dev.js`)
 
-CI (`.github/workflows/ci.yml`) uses pnpm with `--frozen-lockfile`; the release workflow still uses `npm install`, which ignores `pnpm-lock.yaml`.
+CI (`ci.yml`) and the release workflow (`cd.yml`) install with pnpm and `--frozen-lockfile`, so commit `pnpm-lock.yaml` with any dependency change.
 
 ## Dev environment
 
