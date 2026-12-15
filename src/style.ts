@@ -40,10 +40,17 @@ const style = css`
     color: var(--primary-text-color);
     text-transform: uppercase;
     display: block;
+    opacity: var(--gcclock-muted-opacity, 0.1);
     transition:
       opacity 0.2s ease-in-out,
       color 0.2s ease-in-out;
     margin: 0;
+  }
+
+  .gcclock-words .line .word.active {
+    color: var(--gcclock-highlight-color, var(--primary-color));
+    opacity: 1;
+    text-shadow: var(--gcclock-glow, none);
   }
 `;
 

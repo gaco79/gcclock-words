@@ -1,5 +1,5 @@
 import './editor';
-import { LINE_DEFS } from './lang';
+import { LINE_DEFS, resolveLanguage } from './lang';
 
 import { version } from '../package.json';
 
@@ -27,8 +27,6 @@ export class GcClockWords extends LitElement {
 
   private currentTime: [number, number] = [-1, -1];
   private timer?: number;
-  @state() activeStyle!: string;
-  @state() inactiveStyle!: string;
 
   private _dblClickTimeout?: ReturnType<typeof setTimeout>;
   private _holdTimeout?: ReturnType<typeof setTimeout>;
@@ -43,7 +41,12 @@ export class GcClockWords extends LitElement {
    * @param hass The new hass.
    */
   public set hass(hass: HomeAssistant) {
+    const previousLanguage = this._hass?.language;
     this._hass = hass;
+    // The only part of hass the card renders is the UI language, and only when not configured.
+    if (!this.config?.language && hass.language !== previousLanguage) {
+      this.requestUpdate();
+    }
   }
 
   public get hass(): HomeAssistant | undefined {
@@ -64,36 +67,11 @@ export class GcClockWords extends LitElement {
       ...config,
     };
 
-    this.activeStyle = `color: ${this._highlightTextColor}; opacity: 1;`;
-
-    if (this.config.show_highlight_glow) {
-      this.activeStyle += ` text-shadow: 0px 0px 10px ${this._highlightTextColor};`;
+    if (this.config.load_web_font) {
+      loadWebFont();
     }
-
-    this.inactiveStyle = `opacity: ${this._mutedTextBrightness};`;
 
     this.updateData();
-    this.updateLanguageStyles();
-  }
-
-  private updateLanguageStyles(): void {
-    // Remove old language attribute
-    const oldLang = this.dataset.lang;
-    if (oldLang) {
-      this.removeAttribute(`data-lang`);
-    }
-
-    // Set new language attribute
-    const newLang = this._language.split('-')[0].toLowerCase();
-    this.dataset.lang = newLang;
-
-    const lineDefs = LINE_DEFS[this._language] || LINE_DEFS['en-GB'];
-
-    if (lineDefs.styles && this.shadowRoot) {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(lineDefs.styles);
-      this.shadowRoot.adoptedStyleSheets.push(sheet);
-    }
   }
 
   private updateData(): void {
@@ -254,17 +232,23 @@ export class GcClockWords extends LitElement {
       const isActive =
         this.isHour(condition.h, condition.next_h_from_minute) && this.isMinute(condition.m);
 
-      return html`<div class="word" style="${isActive ? this.activeStyle : this.inactiveStyle}">
-        ${word}
-      </div>`;
+      return html`<div class="word ${isActive ? 'active' : ''}">${word}</div>`;
     });
   }
 
+  /** Colours are passed to the stylesheet as CSS custom properties rather than inline styles. */
+  private get _cardStyle(): string {
+    const color = this.config.highlight_text_color ?? DEFAULT_CONFIG.highlight_text_color;
+    const muted = this.config.muted_text_brightness ?? DEFAULT_CONFIG.muted_text_brightness;
+    const glow = this.config.show_highlight_glow ? `0 0 10px ${color}` : 'none';
+    return `--gcclock-highlight-color: ${color}; --gcclock-muted-opacity: ${muted}; --gcclock-glow: ${glow};`;
+  }
+
   protected render(): TemplateResult {
-    if (!LINE_DEFS[this._language] && this.config.language) {
+    if (!this._resolvedLanguage && this.config.language) {
       return html`
         <ha-card class="gcclock-words">
-          <div>Language '${this._language}' not supported.</div>
+          <div>Language '${this.config.language}' not supported.</div>
           <div>Supported languages: ${Object.keys(LINE_DEFS).join(', ')}</div>
           <div>Please set the correct language in the card configuration.</div>
           <div>
@@ -276,11 +260,15 @@ export class GcClockWords extends LitElement {
       `;
     }
 
-    const lineDefs = LINE_DEFS[this._language] || LINE_DEFS['en-GB'];
+    const lineDefs = this._lineDefs;
 
     return html`
+      <style>
+        ${lineDefs.styles ?? ''}
+      </style>
       <ha-card
         class="gcclock-words"
+        style=${this._cardStyle}
         @click=${this._onClick}
         @pointerdown=${this._onPointerDown}
         @pointerup=${this._clearHoldTimer}
@@ -296,17 +284,13 @@ export class GcClockWords extends LitElement {
 
   // #region Getters
 
-  get _highlightTextColor(): string {
-    return this.config.highlight_text_color ?? DEFAULT_CONFIG.highlight_text_color;
+  /** Config language, else the Home Assistant UI language, else the page language. */
+  private get _requestedLanguage(): string {
+    return this.config.language || this._hass?.language || document.documentElement.lang || 'en-GB';
   }
 
-  get _mutedTextBrightness(): number {
-    return this.config.muted_text_brightness ?? DEFAULT_CONFIG.muted_text_brightness;
-  }
-
-  get _language(): string {
-    const lang = this.config.language ?? document.documentElement.lang ?? 'en-GB';
-    return lang;
+  private get _resolvedLanguage(): string | undefined {
+    return resolveLanguage(this._requestedLanguage);
   }
 
   static styles: CSSResult = styles;
@@ -318,17 +302,18 @@ export class GcClockWords extends LitElement {
   // The height of your card. Home Assistant uses this to automatically
   // distribute all cards over the available columns (masonry view).
   getCardSize(): number {
-    return this._lineDefs.lines.length;
+    return this.config ? this._lineDefs.lines.length : 7;
   }
 
-  // Sizing hints for the sections view.
-  getGridOptions(): { columns: number; min_columns: number; rows: number; min_rows: number } {
-    const rows = Math.max(2, Math.ceil(this._lineDefs.lines.length / 2));
-    return { columns: 12, min_columns: 6, rows, min_rows: rows };
+  // Sizing hints for the sections view. The clock's height follows its width (the text is sized
+  // in container-width units), so a fixed number of rows would overflow or leave a gap and
+  // overlap the next tile: let the card fit its content instead.
+  getGridOptions(): { columns: number; min_columns: number; rows: 'auto' } {
+    return { columns: 12, min_columns: 6, rows: 'auto' };
   }
 
   private get _lineDefs(): ClockDefinition {
-    return LINE_DEFS[this._language] || LINE_DEFS['en-GB'];
+    return LINE_DEFS[this._resolvedLanguage ?? 'en-GB'];
   }
 
   // #endregion
@@ -345,14 +330,17 @@ declare global {
   }
 }
 
-function loadCSS(url: string): void {
+const WEB_FONT_ID = 'gcclock-words-font';
+
+/** Loads the Rubik font from Google Fonts once per page (opt out with `load_web_font: false`). */
+function loadWebFont(): void {
+  if (document.getElementById(WEB_FONT_ID)) return;
   const link = document.createElement('link');
-  link.type = 'text/css';
+  link.id = WEB_FONT_ID;
   link.rel = 'stylesheet';
-  link.href = url;
+  link.href = 'https://fonts.googleapis.com/css2?family=Rubik:wght@500';
   document.head.appendChild(link);
 }
-loadCSS('https://fonts.googleapis.com/css2?family=Rubik:wght@500');
 
 /* eslint no-console: 0 */
 console.info(
