@@ -30,6 +30,21 @@ export class ColorHexSelector extends LitElement {
   @property({ type: Boolean }) public required = true;
 
   protected render(): TemplateResult | void {
+    // Newer Home Assistant frontends replaced ha-textfield with ha-input.
+    if (customElements.get('ha-input')) {
+      return html`
+        <ha-input
+          type="color"
+          .value=${this.value || ''}
+          .label=${this.label || ''}
+          .required=${this.required}
+          .hint=${this.helper}
+          .disabled=${this.disabled}
+          @change=${this._valueChanged}
+        ></ha-input>
+      `;
+    }
+
     return html`
       <ha-textfield
         type="color"
@@ -38,7 +53,7 @@ export class ColorHexSelector extends LitElement {
         .label=${this.label || ''}
         .required=${this.required}
         .helper=${this.helper}
-        .disalbled=${this.disabled}
+        .disabled=${this.disabled}
         @change=${this._valueChanged}
       ></ha-textfield>
     `;
@@ -59,7 +74,8 @@ export class ColorHexSelector extends LitElement {
       justify-content: flex-end;
       align-items: center;
     }
-    ha-textfield {
+    ha-textfield,
+    ha-input {
       --text-field-padding: 8px;
       min-width: 75px;
       flex-grow: 1;
