@@ -7,12 +7,11 @@ import { ActionConfig, fireEvent, HomeAssistant, LovelaceCardEditor } from 'cust
 import { customElement, state } from 'lit/decorators.js';
 import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
+import { isWordActive, roundToFive, WordCondition } from './clock';
 import { DEFAULT_CONFIG } from './const';
 import styles from './style';
 import { ClockDefinition } from './types/ClockDefinition';
 import { GcclockWordsCardConfig } from './types/config';
-
-const roundToFive = (minute: number): number => 5 * Math.round(minute / 5);
 
 @customElement('gcclock-words')
 export class GcClockWords extends LitElement {
@@ -197,40 +196,14 @@ export class GcClockWords extends LitElement {
 
   // #endregion
 
-  // #region Clock functions
-
-  private isHour(hour?: number[], shift?: number): boolean {
-    if (hour === undefined) return true;
-
-    const currentHour = this.currentTime[0];
-    const shouldShift = shift !== undefined && this.min5 >= shift;
-    const adjustedHour = (currentHour + (shouldShift ? 1 : 0)) % 12;
-
-    return hour.includes(adjustedHour);
-  }
-
-  private isMinute(minute?: number[]): boolean {
-    if (minute === undefined) return true;
-    return minute.includes(this.min5 % 60);
-  }
-
-  get min5(): number {
-    return roundToFive(this.currentTime[1]);
-  }
-
-  // #endregion
-
   // #region output
 
   /**
    * Rendering
    */
-  private renderWords(
-    words: Record<string, { h?: number[]; m?: number[]; next_h_from_minute?: number }>
-  ): TemplateResult[] {
+  private renderWords(words: Record<string, WordCondition>): TemplateResult[] {
     return Object.entries(words).map(([word, condition]) => {
-      const isActive =
-        this.isHour(condition.h, condition.next_h_from_minute) && this.isMinute(condition.m);
+      const isActive = isWordActive(condition, this.currentTime[0], this.currentTime[1]);
 
       return html`<div class="word ${isActive ? 'active' : ''}">${word}</div>`;
     });
