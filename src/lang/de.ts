@@ -35,7 +35,7 @@ export const clockDefinition: ClockDefinition = {
     {
       elf: { h: [11], next_h_from_minute: 24 },
       zwölf: { h: [0], next_h_from_minute: 24 },
-      ein: { h: [1], m: [0] }, // "ein" used only for exact hour "ein uhr"
+      ein: { h: [1], m: [0], next_h_from_minute: 24 }, // "ein" used only for exact hour "ein uhr"
       uhr: { m: [0] },
     },
   ],
