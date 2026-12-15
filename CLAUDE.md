@@ -32,7 +32,7 @@ CI (`ci.yml`) and the release workflow (`cd.yml`) install with pnpm and `--froze
 
 ## Pinned versions and gotchas
 
-- **Keep `typescript` on 5.x.** TypeScript 7 breaks `@rollup/plugin-typescript` (`reading 'ES2015'`) and removes `moduleResolution: node10`. Don't use `pnpm update --latest` on it blindly.
+- **Keep `typescript` on 5.x.** TypeScript 7 breaks `@rollup/plugin-typescript` (`reading 'ES2015'`). Don't use `pnpm update --latest` on it blindly.
 - `eslint` must stay a direct devDependency; pnpm doesn't hoist it.
 - npm scripts use double-quoted globs (`\"src/**/*.ts\"`) so they work in Windows `cmd`.
 - Lint `src` only. Never lint `dist/`: the minified bundle gives ~150 bogus errors (`eslint.config.js` ignores it). Run `eslint "src/**/*.ts"`, not `eslint . --fix`.
