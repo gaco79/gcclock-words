@@ -1,0 +1,142 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GcClockWords } from './gcclock-words';
+import './gcclock-words';
+
+type Internals = {
+  requestUpdate: () => void;
+  _onClick: () => void;
+  _onPointerDown: () => void;
+};
+
+function makeCard(config: Record<string, unknown> = {}): GcClockWords {
+  const card = document.createElement('gcclock-words') as GcClockWords;
+  // Keep the tests about the card's logic, not Lit's rendering.
+  vi.spyOn(card as unknown as Internals, 'requestUpdate').mockImplementation(() => undefined);
+  card.setConfig({
+    language: 'en-GB',
+    hour: 4,
+    minute: 0,
+    load_web_font: false,
+    ...config,
+  } as never);
+  return card;
+}
+
+/** Explicit `requestUpdate()` calls; the `config` state setter also calls it, with arguments. */
+const explicitUpdates = (card: GcClockWords): number =>
+  (card as unknown as { requestUpdate: ReturnType<typeof vi.fn> }).requestUpdate.mock.calls.filter(
+    (args) => args.length === 0
+  ).length;
+
+describe('actions', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  function listen(card: GcClockWords) {
+    const events: unknown[] = [];
+    card.addEventListener('hass-action', (e) => events.push((e as CustomEvent).detail));
+    return events;
+  }
+
+  it('fires tap immediately when there is no double tap action', () => {
+    const actions = { tap_action: { action: 'more-info' } };
+    const card = makeCard({ actions });
+    const events = listen(card);
+    (card as unknown as Internals)._onClick();
+    expect(events).toEqual([{ config: actions, action: 'tap' }]);
+  });
+
+  it('fires nothing when no action is configured', () => {
+    const card = makeCard({ actions: { tap_action: { action: 'none' } } });
+    const events = listen(card);
+    (card as unknown as Internals)._onClick();
+    vi.advanceTimersByTime(1000);
+    expect(events).toEqual([]);
+  });
+
+  it('waits for a possible second tap, then fires tap', () => {
+    const actions = {
+      tap_action: { action: 'more-info' },
+      double_tap_action: { action: 'toggle' },
+    };
+    const card = makeCard({ actions });
+    const events = listen(card);
+    (card as unknown as Internals)._onClick();
+    expect(events).toEqual([]);
+    vi.advanceTimersByTime(300);
+    expect(events).toEqual([{ config: actions, action: 'tap' }]);
+  });
+
+  it('fires double_tap (and not tap) for two quick clicks', () => {
+    const actions = {
+      tap_action: { action: 'more-info' },
+      double_tap_action: { action: 'toggle' },
+    };
+    const card = makeCard({ actions });
+    const events = listen(card);
+    (card as unknown as Internals)._onClick();
+    (card as unknown as Internals)._onClick();
+    vi.advanceTimersByTime(1000);
+    expect(events).toEqual([{ config: actions, action: 'double_tap' }]);
+  });
+
+  it('fires hold after a long press and swallows the click that follows', () => {
+    const actions = {
+      tap_action: { action: 'more-info' },
+      hold_action: { action: 'toggle' },
+    };
+    const card = makeCard({ actions });
+    const events = listen(card);
+    (card as unknown as Internals)._onPointerDown();
+    vi.advanceTimersByTime(600);
+    (card as unknown as Internals)._onClick();
+    expect(events).toEqual([{ config: actions, action: 'hold' }]);
+  });
+
+  it('does not fire hold when released early (disconnect clears timers)', () => {
+    const card = makeCard({ actions: { hold_action: { action: 'toggle' } } });
+    const events = listen(card);
+    (card as unknown as Internals)._onPointerDown();
+    card.disconnectedCallback();
+    vi.advanceTimersByTime(1000);
+    expect(events).toEqual([]);
+  });
+});
+
+describe('re-rendering', () => {
+  it('only re-renders when the hour or the minute rounded to five changes', () => {
+    const card = makeCard({ hour: 4, minute: 0 });
+    const spy = (card as unknown as { requestUpdate: ReturnType<typeof vi.fn> }).requestUpdate;
+    spy.mockClear();
+
+    card.setConfig({ language: 'en-GB', hour: 4, minute: 1, load_web_font: false } as never); // still 0
+    card.setConfig({ language: 'en-GB', hour: 4, minute: 2, load_web_font: false } as never); // still 0
+    expect(explicitUpdates(card)).toBe(0);
+
+    card.setConfig({ language: 'en-GB', hour: 4, minute: 3, load_web_font: false } as never); // 5
+    expect(explicitUpdates(card)).toBe(1);
+
+    card.setConfig({ language: 'en-GB', hour: 5, minute: 3, load_web_font: false } as never); // hour changed
+    expect(explicitUpdates(card)).toBe(2);
+  });
+
+  it('re-renders when the Home Assistant language changes and none is configured', () => {
+    const card = makeCard({ language: undefined });
+    const spy = (card as unknown as { requestUpdate: ReturnType<typeof vi.fn> }).requestUpdate;
+    spy.mockClear();
+    card.hass = { language: 'nl' } as never;
+    card.hass = { language: 'nl' } as never;
+    expect(explicitUpdates(card)).toBe(1);
+    card.hass = { language: 'de' } as never;
+    expect(explicitUpdates(card)).toBe(2);
+  });
+
+  it('ignores hass updates that do not change the language', () => {
+    const card = makeCard();
+    const spy = (card as unknown as { requestUpdate: ReturnType<typeof vi.fn> }).requestUpdate;
+    spy.mockClear();
+    card.hass = { language: 'nl' } as never;
+    expect(explicitUpdates(card)).toBe(0);
+  });
+});
