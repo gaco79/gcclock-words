@@ -4,11 +4,12 @@ All notable changes to this project are documented in this file. It is generated
 
 ⚠️ The project is still under active development. Until `1.0.0`, breaking changes can be included in MINOR versions.
 
-## [Unreleased]
+## [0.0.12] - 2026-12-15
 
 ### Bug Fixes
 
 - **editor:** Use ha-input for colour selector on newer Home Assistant ([45fd549](https://github.com/gaco79/gcclock-words/commit/45fd549d8e81da2bbe3262fb698e396e25d54f58))
+- **release:** Stop shell splitting git args on Windows and refuse to release from main ([7686e84](https://github.com/gaco79/gcclock-words/commit/7686e848445877a3aec3b64322a6ba1c72a33555))
 
 ### Dependencies
 
@@ -19,6 +20,17 @@ All notable changes to this project are documented in this file. It is generated
 - **deps-dev:** Bump js-yaml ([752dde0](https://github.com/gaco79/gcclock-words/commit/752dde01fc4f6109a1b1417c64c88a9e4b1b9b14))
 - **deps-dev:** Bump @eslint/js from 9.33.0 to 9.38.0 ([adce3c9](https://github.com/gaco79/gcclock-words/commit/adce3c90baa08ea989470cf0b272011ce25f3fcf))
 - **deps-dev:** Bump @rollup/plugin-commonjs from 28.0.3 to 28.0.9 ([4726234](https://github.com/gaco79/gcclock-words/commit/47262342d9ddf5f4a260fdd1248dafacf3cc2925))
+
+### Documentation
+
+- Document git-cliff release flow and commit conventions ([e7b97c1](https://github.com/gaco79/gcclock-words/commit/e7b97c123107bffdf1264b1d67dc8c239c065ba6))
+- Add git branching, merge and release workflow ([d874664](https://github.com/gaco79/gcclock-words/commit/d8746644dc9fdfb08a1253fe3c1a453d780e17a6))
+
+### Miscellaneous
+
+- **changelog:** Configure git-cliff and generate CHANGELOG.md ([bb04f98](https://github.com/gaco79/gcclock-words/commit/bb04f98e58234db821780b090dafd6d00ce79cf5))
+- **release:** Use git-cliff notes for draft GitHub releases ([57ce7ca](https://github.com/gaco79/gcclock-words/commit/57ce7cae3fa6d9a2a2f255f533ff73dd8e7d6624))
+- **release:** Replace release-it with git-cliff release script ([fbdcca8](https://github.com/gaco79/gcclock-words/commit/fbdcca8849d27fa66c5f3716f59ccb7a7c2f4cd8))
 
 ### Other
 
