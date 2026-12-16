@@ -140,3 +140,36 @@ describe('re-rendering', () => {
     expect(explicitUpdates(card)).toBe(0);
   });
 });
+
+describe('time zone', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-07-01T23:30:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const time = (card: GcClockWords) => (card as unknown as { currentTime: number[] }).currentTime;
+
+  it('uses the configured IANA time zone', () => {
+    const card = makeCard({ hour: undefined, minute: undefined, time_zone: 'Asia/Kolkata' });
+    expect(time(card)).toEqual([5, 0]);
+  });
+
+  it('uses the Home Assistant server time zone for "server"', () => {
+    const card = makeCard({ hour: undefined, minute: undefined, time_zone: 'server' });
+    card.hass = { config: { time_zone: 'America/New_York' } } as never;
+    (card as unknown as { updateData: () => void }).updateData();
+    expect(time(card)).toEqual([19, 30]);
+  });
+});
+
+describe('server time zone', () => {
+  it('updates the time when hass arrives after the config', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-07-01T23:30:00Z'));
+    const card = makeCard({ hour: undefined, minute: undefined, time_zone: 'server' });
+    card.hass = { config: { time_zone: 'Asia/Kolkata' } } as never;
+    expect((card as unknown as { currentTime: number[] }).currentTime).toEqual([5, 0]);
+    vi.useRealTimers();
+  });
+});

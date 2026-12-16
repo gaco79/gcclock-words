@@ -47,3 +47,27 @@ export function activeWords(definition: ClockDefinition, hour: number, minute: n
       .map(([word]) => word)
   );
 }
+
+/**
+ * Hour (0-23) and minute of `date` in an IANA time zone, e.g. `Europe/London`. An empty or
+ * unknown zone falls back to the browser's local time.
+ */
+export function getTimeInZone(date: Date, timeZone?: string): [number, number] {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hourCycle: 'h23',
+        hour: 'numeric',
+        minute: 'numeric',
+      }).formatToParts(date);
+      const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+      const hour = get('hour');
+      const minute = get('minute');
+      if (!Number.isNaN(hour) && !Number.isNaN(minute)) return [hour % 24, minute];
+    } catch {
+      // Invalid time zone name: use local time.
+    }
+  }
+  return [date.getHours(), date.getMinutes()];
+}
