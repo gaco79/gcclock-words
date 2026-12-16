@@ -17,7 +17,6 @@ function makeCard(config: Record<string, unknown> = {}): GcClockWords {
     language: 'en-GB',
     hour: 4,
     minute: 0,
-
     ...config,
   } as never);
   return card;
