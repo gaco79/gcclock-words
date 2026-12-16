@@ -6,9 +6,12 @@ import { GcclockWordsCardConfig } from './types/config';
 import { DEFAULT_CONFIG } from './const';
 import { LINE_DEFS } from './lang';
 
+/** Dropdown value for 'not set': an empty value would leave the dropdown looking blank. */
+const AUTO = 'auto';
+
 /** Language options: Home Assistant's own language when left on auto. */
 const LANGUAGE_OPTIONS = [
-  { value: '', label: 'Automatic (Home Assistant language)' },
+  { value: AUTO, label: 'Automatic (Home Assistant language)' },
   ...Object.keys(LINE_DEFS).map((value) => ({ value, label: value })),
 ];
 
@@ -19,7 +22,7 @@ const supportedZones: string[] =
   ) ?? [];
 
 const TIME_ZONE_OPTIONS = [
-  { value: '', label: 'Automatic (browser time zone)' },
+  { value: AUTO, label: 'Automatic (browser time zone)' },
   { value: 'server', label: 'Home Assistant server time zone' },
   ...(supportedZones.includes('UTC') ? supportedZones : ['UTC', ...supportedZones]).map(
     (value) => ({
@@ -141,7 +144,11 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
     return html`
       <ha-form
         .hass=${this.hass}
-        .data=${this._config}
+        .data=${{
+          ...this._config,
+          language: this._config?.language || AUTO,
+          time_zone: this._config?.time_zone || AUTO,
+        }}
         .schema=${SCHEMA}
         .computeLabel=${this._computeLabel}
         @value-changed=${this._valueChanged}
@@ -152,8 +159,8 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
   private _valueChanged(ev: CustomEvent): void {
     const config = { ...ev.detail.value };
     // "Automatic" is stored as no language / time zone at all
-    if (!config.language) delete config.language;
-    if (!config.time_zone) delete config.time_zone;
+    if (!config.language || config.language === AUTO) delete config.language;
+    if (!config.time_zone || config.time_zone === AUTO) delete config.time_zone;
     fireEvent(this, 'config-changed', { config });
   }
 }
