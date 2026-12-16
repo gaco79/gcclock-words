@@ -36,7 +36,7 @@ lovelace:
 
 ## Configuration
 
-In Home Assistant click `Edit Dashboard`, then `Add Card` and scroll down to find "Custom: Time In Words". All options can be configured by the graphical editor.
+In Home Assistant click `Edit Dashboard`, then `Add Card` and scroll down to find "Custom: Time In Words". All options can be configured by the graphical editor. The muted presets in the background word colour picker need Home Assistant 2026.4 or later; on older versions the presets can still be typed in YAML.
 
 #### Sample Configuration
 
@@ -44,16 +44,17 @@ In Home Assistant click `Edit Dashboard`, then `Add Card` and scroll down to fin
 type: custom:gcclock-words
 highlight_text_color: "#dd4b4b"
 show_highlight_glow: false
-muted_text_brightness: 0.07
+muted_text_color: faint
 ```
 
-| Name                    |  Type  |                          Default                          | Values                                                                                                                                                           |
-| ----------------------- | :----: | :-------------------------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `highlight_text_color`  | string |     The primary colour from your Home Assistant theme     | Any valid hex colour eg "<span style="color:#3366bb">#3366bb</span>", "<span style="color:#00ff33">#00ff33</span>", "<span style="color:#6842a9">#6842a9</span>" |
-| `show_highlight_glow`   |  bool  |                           true                            | `true` or `false`                                                                                                                                                |
-| `muted_text_brightness` | number |                            0.1                            | Any decimal from 0.0 to 1.0. Sets brightness of "background" words                                                                                               |
-| `language`              | string | Your Home Assistant language, or English if not supported | `de`, `en-GB`, `fr`, `nl`, `ru` (regional variants such as `nl-BE` use the base language)                                                                        |
-| `time_zone`             | string |                 Your browser's time zone                  | An IANA time zone name such as `Europe/London`, or `server` for the Home Assistant server's time zone                                                            |
+| Name                    |  Type  |                          Default                          | Values                                                                                                                                                                                                         |
+| ----------------------- | :----: | :-------------------------------------------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `highlight_text_color`  | string |          `primary` (your theme's primary colour)          | A theme colour name (`primary`, `accent`, `red`, `teal`, …) or any CSS colour, such as "<span style="color:#3366bb">#3366bb</span>"                                                                            |
+| `show_highlight_glow`   |  bool  |                          `true`                           | `true` or `false`                                                                                                                                                                                              |
+| `muted_text_color`      | string |                          `faded`                          | Colour of the "background" words. A muted preset: `faded` (theme text colour at 10%), `faint` (5%), `soft` (25%), `tinted` (the highlight colour at 15%) or `hidden`; or a theme colour name or any CSS colour |
+| `muted_text_brightness` | number |                            0.1                            | Older option: a decimal from 0.0 to 1.0 that fades the theme's text colour. Only used when `muted_text_color` is not set                                                                                       |
+| `language`              | string | Your Home Assistant language, or English if not supported | `de`, `en-GB`, `fr`, `nl`, `ru` (regional variants such as `nl-BE` use the base language)                                                                                                                      |
+| `time_zone`             | string |                 Your browser's time zone                  | An IANA time zone name such as `Europe/London`, or `server` for the Home Assistant server's time zone                                                                                                          |
 
 ## Alternatives
 
