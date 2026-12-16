@@ -47,11 +47,6 @@ const SCHEMA = [
     selector: { select: { mode: 'dropdown', options: LANGUAGE_OPTIONS } },
   },
   {
-    name: 'load_web_font',
-    selector: { boolean: {} },
-    default: DEFAULT_CONFIG.load_web_font,
-  },
-  {
     name: 'actions',
     type: 'expandable',
     title: 'Actions',
@@ -107,8 +102,6 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
         return 'Muted Text Brightness';
       case 'language':
         return 'Language';
-      case 'load_web_font':
-        return 'Load Rubik font from Google Fonts';
       case 'tap_action':
         return 'Tap Action';
       case 'hold_action':

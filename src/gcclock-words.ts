@@ -9,6 +9,7 @@ import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
 import { isWordActive, roundToFive, WordCondition } from './clock';
 import { DEFAULT_CONFIG } from './const';
+import { registerFont } from './font';
 import styles from './style';
 import { ClockDefinition } from './types/ClockDefinition';
 import { GcclockWordsCardConfig } from './types/config';
@@ -65,10 +66,6 @@ export class GcClockWords extends LitElement {
       ...DEFAULT_CONFIG,
       ...config,
     };
-
-    if (this.config.load_web_font) {
-      loadWebFont();
-    }
 
     this.updateData();
   }
@@ -303,17 +300,7 @@ declare global {
   }
 }
 
-const WEB_FONT_ID = 'gcclock-words-font';
-
-/** Loads the Rubik font from Google Fonts once per page (opt out with `load_web_font: false`). */
-function loadWebFont(): void {
-  if (document.getElementById(WEB_FONT_ID)) return;
-  const link = document.createElement('link');
-  link.id = WEB_FONT_ID;
-  link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=Rubik:wght@500';
-  document.head.appendChild(link);
-}
+registerFont();
 
 /* eslint no-console: 0 */
 console.info(

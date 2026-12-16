@@ -53,7 +53,6 @@ muted_text_brightness: 0.07
 | `show_highlight_glow`   |  bool  |                           true                            | `true` or `false`                                                                                                                                                |
 | `muted_text_brightness` | number |                            0.1                            | Any decimal from 0.0 to 1.0. Sets brightness of "background" words                                                                                               |
 | `language`              | string | Your Home Assistant language, or English if not supported | `de`, `en-GB`, `fr`, `nl`, `ru` (regional variants such as `nl-BE` use the base language)                                                                        |
-| `load_web_font`         |  bool  |                           true                            | Loads the Rubik font from Google Fonts. Set to `false` to avoid contacting Google (the card then falls back to a generic sans-serif font)                        |
 
 ## Alternatives
 
