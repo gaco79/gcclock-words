@@ -41,7 +41,10 @@ export class GcClockWords extends LitElement {
    */
   public set hass(hass: HomeAssistant) {
     const previousLanguage = this._hass?.language;
+    const previousZone = this.config ? this._timeZone : undefined;
     this._hass = hass;
+    // `server` time depends on hass.config, which can arrive after setConfig.
+    if (this.config?.time_zone === 'server' && this._timeZone !== previousZone) this.updateData();
     // The only part of hass the card renders is the UI language, and only when not configured.
     if (!this.config?.language && hass.language !== previousLanguage) {
       this.requestUpdate();

@@ -162,3 +162,14 @@ describe('time zone', () => {
     expect(time(card)).toEqual([19, 30]);
   });
 });
+
+describe('server time zone', () => {
+  it('updates the time when hass arrives after the config', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-07-01T23:30:00Z'));
+    const card = makeCard({ hour: undefined, minute: undefined, time_zone: 'server' });
+    card.hass = { config: { time_zone: 'Asia/Kolkata' } } as never;
+    expect((card as unknown as { currentTime: number[] }).currentTime).toEqual([5, 0]);
+    vi.useRealTimers();
+  });
+});
