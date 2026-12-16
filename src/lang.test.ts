@@ -14,6 +14,7 @@ describe('resolveLanguage', () => {
     expect(resolveLanguage('en')).toBe('en-GB');
     expect(resolveLanguage('de_AT')).toBe('de');
     expect(resolveLanguage('FR-ca')).toBe('fr');
+    expect(resolveLanguage('es-MX')).toBe('es');
   });
 
   it('returns undefined for unsupported languages', () => {

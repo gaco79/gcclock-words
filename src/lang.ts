@@ -4,6 +4,7 @@ import { clockDefinition as fr } from './lang/fr';
 import { clockDefinition as de } from './lang/de';
 import { clockDefinition as ru } from './lang/ru';
 import { clockDefinition as it } from './lang/it';
+import { clockDefinition as es } from './lang/es';
 
 import { ClockDefinition } from './types/ClockDefinition';
 
@@ -34,6 +35,7 @@ export const LINE_DEFS: Record<string, ClockDefinition> = {
   de,
   ru,
   it,
+  es,
 };
 
 /**

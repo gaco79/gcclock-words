@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file. It is generated
 
 ⚠️ The project is still under active development. Until `1.0.0`, breaking changes can be included in MINOR versions.
 
+## [0.3.0] - 2026-12-16
+
+### Documentation
+
+- List spanish as a supported language ([721574c](https://github.com/gaco79/gcclock-words/commit/721574c9bc53d06fdf74baa81f7295a63ed99d1a))
+- Realign the readme options table ([f30c78f](https://github.com/gaco79/gcclock-words/commit/f30c78f5227aa456866e7453e6ef48af078ab015))
+
+### Features
+
+- **lang/es:** Add spanish ([cea5a9f](https://github.com/gaco79/gcclock-words/commit/cea5a9f1a1c6b47e96ceca7eb94ecb75229f2a6b))
+
+### Styling
+
+- **lang/es:** Fit the grid on eight rows ([f20dbbc](https://github.com/gaco79/gcclock-words/commit/f20dbbc4333d13179f462497cb46ec8de68dd1e1))
+
+### Testing
+
+- **lang/es:** Spell every minute in spanish ([7608a43](https://github.com/gaco79/gcclock-words/commit/7608a433fa0ac508dbef3a60a111ee0781bbae13))
 ## [0.2.2] - 2026-12-16
 
 ### Bug Fixes
