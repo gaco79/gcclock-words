@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. It is generated
 
 ⚠️ The project is still under active development. Until `1.0.0`, breaking changes can be included in MINOR versions.
 
+## [0.2.2] - 2026-12-16
+
+### Bug Fixes
+
+- **lang/fr:** Read the hour before the minutes ([8867348](https://github.com/gaco79/gcclock-words/commit/88673482bcbdebab436b84418b670d883b0a5a4e))
+- **lang/fr:** Keep vingt-cinq on one row ([7c7e959](https://github.com/gaco79/gcclock-words/commit/7c7e959d985e75a997ee607ac22e6970d5180860))
+
+### Documentation
+
+- Update the french screenshot and add an italian one ([e9f9d90](https://github.com/gaco79/gcclock-words/commit/e9f9d90e0d7556551408f8c9fd45515e1a7837f1))
+- Load the readme screenshots from main ([996df10](https://github.com/gaco79/gcclock-words/commit/996df10748fe08f0819f913b5eefe5947630e67d))
 ## [0.2.1] - 2026-12-16
 
 ### Bug Fixes
