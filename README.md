@@ -14,6 +14,7 @@
   <img height="200px" src="https://raw.githubusercontent.com/gaco79/gcclock-words/main/images/words-clock-nl.png" />
   <img height="200px" src="https://raw.githubusercontent.com/gaco79/gcclock-words/main/images/words-clock-fr.png" />
   <img height="200px" src="https://raw.githubusercontent.com/gaco79/gcclock-words/main/images/words-clock-it.png" />
+  <img height="200px" src="https://raw.githubusercontent.com/gaco79/gcclock-words/main/images/words-clock-es.png" />
 </p>
 
 ## Installation
