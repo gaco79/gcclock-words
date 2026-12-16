@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. It is generated
 
 ⚠️ The project is still under active development. Until `1.0.0`, breaking changes can be included in MINOR versions.
 
+## [0.2.1] - 2026-12-16
+
+### Bug Fixes
+
+- **editor:** List languages in alphabetical order ([66ccad1](https://github.com/gaco79/gcclock-words/commit/66ccad1e689c8131951ff289ad1601c373fa39f5))
 ## [0.2.0] - 2026-12-16
 
 ### Bug Fixes

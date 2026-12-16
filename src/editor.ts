@@ -26,10 +26,12 @@ function languageLabel(code: string): string {
   }
 }
 
-/** Language options: Home Assistant's own language when left on auto. */
-const LANGUAGE_OPTIONS = [
+/** Language options: automatic (Home Assistant's own language) first, then A–Z by name. */
+export const LANGUAGE_OPTIONS = [
   { value: AUTO, label: 'Automatic (Home Assistant language)' },
-  ...Object.keys(LINE_DEFS).map((value) => ({ value, label: languageLabel(value) })),
+  ...Object.keys(LINE_DEFS)
+    .map((value) => ({ value, label: languageLabel(value) }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'en')),
 ];
 
 /** Time zone options: the browser's own unless set; any IANA name can also be typed in. */
