@@ -29,7 +29,7 @@ describe('editor', () => {
     expect(makeEditor({})._formData).toMatchObject({
       show_highlight_glow: true,
       language: 'auto',
-      time_zone: 'auto',
+      time_zone: 'Automatic (browser time zone)',
     });
   });
 

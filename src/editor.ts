@@ -10,6 +10,12 @@ import { LINE_DEFS } from './lang';
 /** Dropdown value for 'not set': an empty value would leave the dropdown looking blank. */
 const AUTO = 'auto';
 
+/**
+ * The time zone picker accepts typed names, and HA then shows the raw value rather than its label,
+ * so its 'not set' value is readable text. It is never stored.
+ */
+const TZ_AUTO = 'Automatic (browser time zone)';
+
 /** Language name for a code, such as "German (de)"; just the code if the browser can't name it. */
 function languageLabel(code: string): string {
   try {
@@ -33,7 +39,7 @@ const supportedZones: string[] =
   ) ?? [];
 
 const TIME_ZONE_OPTIONS = [
-  { value: AUTO, label: 'Automatic (browser time zone)' },
+  { value: TZ_AUTO, label: TZ_AUTO },
   { value: 'server', label: 'Home Assistant server time zone' },
   ...(supportedZones.includes('UTC') ? supportedZones : ['UTC', ...supportedZones]).map(
     (value) => ({
@@ -60,10 +66,6 @@ const buildSchema = (highlight: string): unknown[] => [
         selector: { ui_color: { default_color: DEFAULT_CONFIG.highlight_text_color } },
       },
       {
-        name: 'show_highlight_glow',
-        selector: { boolean: {} },
-      },
-      {
         name: 'muted_text_color',
         selector: {
           ui_color: {
@@ -75,6 +77,10 @@ const buildSchema = (highlight: string): unknown[] => [
             })),
           },
         },
+      },
+      {
+        name: 'show_highlight_glow',
+        selector: { boolean: {} },
       },
     ],
   },
@@ -120,8 +126,7 @@ const LABELS: Record<string, string> = {
 };
 
 const HELPERS: Record<string, string> = {
-  highlight_text_color: 'Colour of the words that tell the time. Defaults to your theme colour.',
-  muted_text_color: 'Colour of the other words. Faded colours keep them in the background.',
+  show_highlight_glow: 'A soft halo in the text colour.',
   time_zone: 'Pick from the list or type any IANA name, such as Europe/London.',
 };
 
@@ -137,17 +142,7 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
 
   private _computeLabel = (schema: { name: string }): string => LABELS[schema.name] ?? schema.name;
 
-  private _computeHelper = (schema: { name: string }): string | undefined => {
-    const brightness = this._config?.muted_text_brightness;
-    if (
-      schema.name === 'muted_text_color' &&
-      brightness !== undefined &&
-      !this._config?.muted_text_color
-    ) {
-      return `Using the brightness from your YAML (${Math.round(brightness * 100)}%) until you pick a colour.`;
-    }
-    return HELPERS[schema.name];
-  };
+  private _computeHelper = (schema: { name: string }): string | undefined => HELPERS[schema.name];
 
   private _schemaFor?: string;
   private _schema: unknown[] = [];
@@ -171,7 +166,7 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
       ...config,
       show_highlight_glow: config.show_highlight_glow ?? DEFAULT_CONFIG.show_highlight_glow,
       language: config.language || AUTO,
-      time_zone: config.time_zone || AUTO,
+      time_zone: config.time_zone || TZ_AUTO,
     };
   }
 
@@ -211,7 +206,7 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
 
     // "Automatic" is stored as no language / time zone at all
     if (!config.language || config.language === AUTO) delete config.language;
-    if (!config.time_zone || config.time_zone === AUTO) delete config.time_zone;
+    if (!config.time_zone || config.time_zone === TZ_AUTO) delete config.time_zone;
 
     fireEvent(this, 'config-changed', { config });
   }
