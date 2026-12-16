@@ -13,6 +13,9 @@ export const clockDefinition: ClockDefinition = {
     .gcclock-words .line {
       --base-font-size: 10cqw;
     }
+    .gcclock-words .line .word {
+      white-space: nowrap;
+    }
   `,
   lines: [
     {
