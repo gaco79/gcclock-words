@@ -37,7 +37,7 @@ const style = css`
   .gcclock-words .line .word {
     font-size: var(--base-font-size);
     line-height: 120%;
-    color: var(--primary-text-color);
+    color: var(--gcclock-muted-color, var(--primary-text-color));
     text-transform: uppercase;
     display: block;
     opacity: var(--gcclock-muted-opacity, 0.1);

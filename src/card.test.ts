@@ -172,3 +172,21 @@ describe('server time zone', () => {
     vi.useRealTimers();
   });
 });
+
+describe('card colours', () => {
+  const style = (config: Record<string, unknown>): string =>
+    (makeCard(config) as unknown as { _cardStyle: string })._cardStyle;
+
+  it('fades the theme text colour by the old brightness when no muted colour is set', () => {
+    expect(style({ muted_text_brightness: 0.3 })).toContain('--gcclock-muted-opacity: 0.3;');
+    expect(style({})).not.toContain('--gcclock-muted-color');
+  });
+
+  it('uses a muted colour at full opacity when one is set', () => {
+    const css = style({ muted_text_color: 'tinted', highlight_text_color: 'red' });
+    expect(css).toContain(
+      '--gcclock-muted-color: color-mix(in srgb, var(--red-color) 15%, transparent);'
+    );
+    expect(css).toContain('--gcclock-muted-opacity: 1;');
+  });
+});

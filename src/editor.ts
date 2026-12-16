@@ -3,6 +3,7 @@ import { html, LitElement, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { GcclockWordsCardConfig } from './types/config';
+import { computeCssColor, MUTED_DEFAULT, MUTED_PRESETS } from './color';
 import { DEFAULT_CONFIG } from './const';
 import { LINE_DEFS } from './lang';
 
@@ -44,7 +45,8 @@ const TIME_ZONE_OPTIONS = [
 
 const ACTIONS = ['navigate', 'url', 'perform-action', 'none']; // TODO implement assist
 
-const SCHEMA = [
+/** The form, with muted swatches drawn from the lit colour (`highlight`, a CSS colour). */
+const buildSchema = (highlight: string): unknown[] => [
   {
     name: 'appearance',
     type: 'expandable',
@@ -62,9 +64,16 @@ const SCHEMA = [
         selector: { boolean: {} },
       },
       {
-        name: 'muted_text_brightness',
+        name: 'muted_text_color',
         selector: {
-          number: { min: 0, max: 100, step: 1, mode: 'slider', unit_of_measurement: '%' },
+          ui_color: {
+            default_color: MUTED_DEFAULT,
+            extra_options: MUTED_PRESETS.map(({ value, label, css }) => ({
+              value,
+              label,
+              display_color: css(highlight),
+            })),
+          },
         },
       },
     ],
@@ -102,7 +111,7 @@ const SCHEMA = [
 const LABELS: Record<string, string> = {
   highlight_text_color: 'Text colour',
   show_highlight_glow: 'Glow around lit words',
-  muted_text_brightness: 'Background word brightness',
+  muted_text_color: 'Background word colour',
   language: 'Language',
   time_zone: 'Time zone',
   tap_action: 'Tap action',
@@ -112,13 +121,9 @@ const LABELS: Record<string, string> = {
 
 const HELPERS: Record<string, string> = {
   highlight_text_color: 'Colour of the words that tell the time. Defaults to your theme colour.',
-  muted_text_brightness: 'How visible the other words are. 0% hides them.',
+  muted_text_color: 'Colour of the other words. Faded colours keep them in the background.',
   time_zone: 'Pick from the list or type any IANA name, such as Europe/London.',
 };
-
-/** Brightness is stored as 0–1 but edited as a percentage. */
-const toPercent = (value: number): number => Math.round(value * 1000) / 10;
-const fromPercent = (value: number): number => Math.round(value * 10) / 1000;
 
 @customElement('gcclock-words-editor')
 export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor {
@@ -132,17 +137,39 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
 
   private _computeLabel = (schema: { name: string }): string => LABELS[schema.name] ?? schema.name;
 
-  private _computeHelper = (schema: { name: string }): string | undefined => HELPERS[schema.name];
+  private _computeHelper = (schema: { name: string }): string | undefined => {
+    const brightness = this._config?.muted_text_brightness;
+    if (
+      schema.name === 'muted_text_color' &&
+      brightness !== undefined &&
+      !this._config?.muted_text_color
+    ) {
+      return `Using the brightness from your YAML (${Math.round(brightness * 100)}%) until you pick a colour.`;
+    }
+    return HELPERS[schema.name];
+  };
 
-  /** The config as the form shows it: defaults filled in, brightness as a percentage. */
+  private _schemaFor?: string;
+  private _schema: unknown[] = [];
+
+  /** Rebuilt only when the lit colour changes, so the form isn't redrawn on every edit. */
+  private get _currentSchema(): unknown[] {
+    const highlight = computeCssColor(
+      this._config?.highlight_text_color ?? DEFAULT_CONFIG.highlight_text_color
+    );
+    if (highlight !== this._schemaFor) {
+      this._schemaFor = highlight;
+      this._schema = buildSchema(highlight);
+    }
+    return this._schema;
+  }
+
+  /** The config as the form shows it: defaults and "Automatic" filled in. */
   private get _formData(): Record<string, unknown> {
     const config = this._config ?? ({} as GcclockWordsCardConfig);
     return {
       ...config,
       show_highlight_glow: config.show_highlight_glow ?? DEFAULT_CONFIG.show_highlight_glow,
-      muted_text_brightness: toPercent(
-        config.muted_text_brightness ?? DEFAULT_CONFIG.muted_text_brightness
-      ),
       language: config.language || AUTO,
       time_zone: config.time_zone || AUTO,
     };
@@ -157,7 +184,7 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
       <ha-form
         .hass=${this.hass}
         .data=${this._formData}
-        .schema=${SCHEMA}
+        .schema=${this._currentSchema}
         .computeLabel=${this._computeLabel}
         .computeHelper=${this._computeHelper}
         @value-changed=${this._valueChanged}
@@ -169,13 +196,17 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
     const original = this._config ?? ({} as GcclockWordsCardConfig);
     const config = { ...ev.detail.value };
 
-    if (typeof config.muted_text_brightness === 'number') {
-      config.muted_text_brightness = fromPercent(config.muted_text_brightness);
+    // Keep the default the form filled in out of the YAML unless the user set it.
+    if (
+      !('show_highlight_glow' in original) &&
+      config.show_highlight_glow === DEFAULT_CONFIG.show_highlight_glow
+    ) {
+      delete config.show_highlight_glow;
     }
 
-    // Keep defaults the form filled in out of the YAML unless the user set them.
-    for (const key of ['show_highlight_glow', 'muted_text_brightness'] as const) {
-      if (!(key in original) && config[key] === DEFAULT_CONFIG[key]) delete config[key];
+    // A muted colour replaces the older brightness setting.
+    if (config.muted_text_color && config.muted_text_color !== original.muted_text_color) {
+      delete config.muted_text_brightness;
     }
 
     // "Automatic" is stored as no language / time zone at all

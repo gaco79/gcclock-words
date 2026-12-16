@@ -25,21 +25,24 @@ function emitted(editor: Editor, value: Record<string, unknown>): Record<string,
 }
 
 describe('editor', () => {
-  it('shows defaults, automatic settings and brightness as a percentage', () => {
+  it('shows defaults and automatic settings', () => {
     expect(makeEditor({})._formData).toMatchObject({
       show_highlight_glow: true,
-      muted_text_brightness: 10,
       language: 'auto',
       time_zone: 'auto',
     });
-    expect(makeEditor({ muted_text_brightness: 0.07 })._formData.muted_text_brightness).toBe(7);
   });
 
-  it('stores brightness as a fraction', () => {
-    const editor = makeEditor({});
-    expect(emitted(editor, { ...editor._formData, muted_text_brightness: 25 })).toMatchObject({
-      muted_text_brightness: 0.25,
-    });
+  it('drops the old brightness once a muted colour is picked', () => {
+    const editor = makeEditor({ muted_text_brightness: 0.3 });
+    const config = emitted(editor, { ...editor._formData, muted_text_color: 'faint' });
+    expect(config.muted_text_color).toBe('faint');
+    expect(config).not.toHaveProperty('muted_text_brightness');
+  });
+
+  it('keeps the old brightness while no muted colour is picked', () => {
+    const editor = makeEditor({ muted_text_brightness: 0.3 });
+    expect(emitted(editor, editor._formData)).toMatchObject({ muted_text_brightness: 0.3 });
   });
 
   it('leaves untouched defaults and automatic settings out of the config', () => {
@@ -48,10 +51,7 @@ describe('editor', () => {
   });
 
   it('keeps defaults the user set themselves', () => {
-    const editor = makeEditor({ show_highlight_glow: true, muted_text_brightness: 0.1 });
-    expect(emitted(editor, editor._formData)).toMatchObject({
-      show_highlight_glow: true,
-      muted_text_brightness: 0.1,
-    });
+    const editor = makeEditor({ show_highlight_glow: true });
+    expect(emitted(editor, editor._formData)).toMatchObject({ show_highlight_glow: true });
   });
 });
