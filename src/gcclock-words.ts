@@ -8,6 +8,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
 import { getTimeInZone, isWordActive, roundToFive, WordCondition } from './clock';
+import { computeCssColor } from './color';
 import { DEFAULT_CONFIG } from './const';
 import { registerFont } from './font';
 import styles from './style';
@@ -209,7 +210,9 @@ export class GcClockWords extends LitElement {
 
   /** Colours are passed to the stylesheet as CSS custom properties rather than inline styles. */
   private get _cardStyle(): string {
-    const color = this.config.highlight_text_color ?? DEFAULT_CONFIG.highlight_text_color;
+    const color = computeCssColor(
+      this.config.highlight_text_color ?? DEFAULT_CONFIG.highlight_text_color
+    );
     const muted = this.config.muted_text_brightness ?? DEFAULT_CONFIG.muted_text_brightness;
     const glow = this.config.show_highlight_glow ? `0 0 10px ${color}` : 'none';
     return `--gcclock-highlight-color: ${color}; --gcclock-muted-opacity: ${muted}; --gcclock-glow: ${glow};`;

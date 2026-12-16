@@ -1,5 +1,3 @@
-import './color_hex';
-
 import { fireEvent, HomeAssistant, LovelaceCardEditor } from 'custom-card-helpers';
 import { html, LitElement, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -38,8 +36,7 @@ const SCHEMA = [
     schema: [
       {
         name: 'highlight_text_color',
-        selector: { color_hex: {} },
-        default: DEFAULT_CONFIG.highlight_text_color,
+        selector: { ui_color: { default_color: DEFAULT_CONFIG.highlight_text_color } },
       },
       {
         name: 'show_highlight_glow',
