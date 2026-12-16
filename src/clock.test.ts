@@ -117,8 +117,7 @@ const specs: Record<string, Spec> = {
       return m === 0 ? `es ist ${h12 === 1 ? 'ein' : h} uhr` : `es ist ${parts[m]} ${h}`;
     },
   },
-  // The French grid lists the minute words above the hour words, so the lit words read in grid
-  // order as "<minutes> <hour>" (e.g. "cinq et douze"), and "heures" is not made singular for one.
+  // "douze heures" stands for both noon and midnight: the grid only sees the hour modulo 12.
   fr: {
     hours: [
       'douze',
@@ -135,21 +134,23 @@ const specs: Record<string, Spec> = {
       'onze',
     ],
     shiftFrom: 35,
-    phrase: (h, m) => {
+    phrase: (h, m, h12) => {
       const parts: Record<number, string> = {
-        5: 'cinq et',
-        10: 'dix et',
-        15: 'quart et',
-        20: 'vingt et',
-        25: 'cinq vingt et',
-        30: 'demie et',
-        35: 'cinq vingt moins',
-        40: 'vingt moins',
-        45: 'quart moins',
-        50: 'dix moins',
-        55: 'cinq moins',
+        0: '',
+        5: ' cinq',
+        10: ' dix',
+        15: ' et quart',
+        20: ' vingt',
+        25: ' vingt-cinq',
+        30: ' et demie',
+        35: ' moins vingt-cinq',
+        40: ' moins vingt',
+        45: ' moins le quart',
+        50: ' moins dix',
+        55: ' moins cinq',
       };
-      return m === 0 ? `il est ${h} heures` : `il est ${parts[m]} ${h}`;
+      // "une heure", but "deux heures".
+      return `il est ${h} ${h12 === 1 ? 'heure' : 'heures'}${parts[m]}`;
     },
   },
 };
