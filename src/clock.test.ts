@@ -187,6 +187,42 @@ const specs: Record<string, Spec> = {
       return m === 0 ? `${hour} in punto` : `${hour} ${parts[m]}`;
     },
   },
+  // "son las doce" stands for both noon and midnight: the grid only sees the hour modulo 12.
+  es: {
+    hours: [
+      'doce',
+      'una',
+      'dos',
+      'tres',
+      'cuatro',
+      'cinco',
+      'seis',
+      'siete',
+      'ocho',
+      'nueve',
+      'diez',
+      'once',
+    ],
+    shiftFrom: 35,
+    phrase: (h, m, hour12) => {
+      const parts: Record<number, string> = {
+        0: 'en punto',
+        5: 'y cinco',
+        10: 'y diez',
+        15: 'y cuarto',
+        20: 'y veinte',
+        25: 'y veinticinco',
+        30: 'y media',
+        35: 'menos veinticinco',
+        40: 'menos veinte',
+        45: 'menos cuarto',
+        50: 'menos diez',
+        55: 'menos cinco',
+      };
+      // "es la una", but "son las dos".
+      return `${hour12 === 1 ? 'es la' : 'son las'} ${h} ${parts[m]}`;
+    },
+  },
 };
 
 describe.each(Object.keys(specs))('%s', (lang) => {
