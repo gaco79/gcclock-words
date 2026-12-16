@@ -179,14 +179,14 @@ describe('card colours', () => {
 
   it('fades the theme text colour by the old brightness when no muted colour is set', () => {
     expect(style({ muted_text_brightness: 0.3 })).toContain('--gcclock-muted-opacity: 0.3;');
-    expect(style({})).not.toContain('--gcclock-muted-color');
+    expect(style({})).toContain('--gcclock-muted-color: var(--primary-text-color);');
   });
 
-  it('uses a muted colour at full opacity when one is set', () => {
+  it('uses a muted colour when one is set, without color-mix()', () => {
     const css = style({ muted_text_color: 'tinted', highlight_text_color: 'red' });
-    expect(css).toContain(
-      '--gcclock-muted-color: color-mix(in srgb, var(--red-color) 15%, transparent);'
-    );
-    expect(css).toContain('--gcclock-muted-opacity: 1;');
+    expect(css).toContain('--gcclock-muted-color: var(--red-color);');
+    expect(css).toContain('--gcclock-muted-opacity: 0.15;');
+    expect(css).not.toContain('color-mix');
+    expect(style({ muted_text_color: '#333333' })).toContain('--gcclock-muted-opacity: 1;');
   });
 });

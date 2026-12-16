@@ -36,7 +36,7 @@ lovelace:
 
 ## Configuration
 
-In Home Assistant click `Edit Dashboard`, then `Add Card` and scroll down to find "Custom: Time In Words". All options can be configured by the graphical editor.
+In Home Assistant click `Edit Dashboard`, then `Add Card` and scroll down to find "Custom: Time In Words". All options can be configured by the graphical editor. The muted presets in the background word colour picker need Home Assistant 2026.4 or later; on older versions the presets can still be typed in YAML.
 
 #### Sample Configuration
 

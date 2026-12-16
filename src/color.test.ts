@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeCssColor, computeMutedColor } from './color';
+import { computeCssColor, computeMutedStyle, mutedSwatch } from './color';
 
 describe('computeCssColor', () => {
   it('maps theme colour names to their CSS variables', () => {
@@ -15,19 +15,29 @@ describe('computeCssColor', () => {
   });
 });
 
-describe('computeMutedColor', () => {
-  it('builds presets from the theme text colour or the lit colour', () => {
-    expect(computeMutedColor('faded', '#ff0000')).toBe(
-      'color-mix(in srgb, var(--primary-text-color) 10%, transparent)'
-    );
-    expect(computeMutedColor('tinted', '#ff0000')).toBe(
-      'color-mix(in srgb, #ff0000 15%, transparent)'
-    );
-    expect(computeMutedColor('hidden', '#ff0000')).toBe('transparent');
+describe('computeMutedStyle', () => {
+  it('draws presets as the theme text colour or the lit colour at a low opacity', () => {
+    expect(computeMutedStyle('faded', '#ff0000')).toEqual({
+      color: 'var(--primary-text-color)',
+      opacity: 0.1,
+    });
+    expect(computeMutedStyle('tinted', '#ff0000')).toEqual({ color: '#ff0000', opacity: 0.15 });
+    expect(computeMutedStyle('hidden', '#ff0000').opacity).toBe(0);
   });
 
-  it('treats anything else like the text colour', () => {
-    expect(computeMutedColor('dark-grey', '#ff0000')).toBe('var(--dark-grey-color)');
-    expect(computeMutedColor('#333333', '#ff0000')).toBe('#333333');
+  it('draws anything else at full strength, like the text colour', () => {
+    expect(computeMutedStyle('dark-grey', '#ff0000')).toEqual({
+      color: 'var(--dark-grey-color)',
+      opacity: 1,
+    });
+    expect(computeMutedStyle('#333333', '#ff0000')).toEqual({ color: '#333333', opacity: 1 });
+  });
+});
+
+describe('mutedSwatch', () => {
+  it('mixes the colour with transparency for the editor swatch', () => {
+    expect(mutedSwatch({ color: '#ff0000', opacity: 0.15 })).toBe(
+      'color-mix(in srgb, #ff0000 15%, transparent)'
+    );
   });
 });

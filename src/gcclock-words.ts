@@ -8,7 +8,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
 import { getTimeInZone, isWordActive, roundToFive, WordCondition } from './clock';
-import { computeCssColor, computeMutedColor } from './color';
+import { computeCssColor, computeMutedStyle } from './color';
 import { DEFAULT_CONFIG } from './const';
 import { registerFont } from './font';
 import styles from './style';
@@ -216,9 +216,12 @@ export class GcClockWords extends LitElement {
     const glow = this.config.show_highlight_glow ? `0 0 10px ${color}` : 'none';
     // A muted colour replaces the older brightness setting, which fades the theme's text colour.
     const muted = this.config.muted_text_color
-      ? `--gcclock-muted-color: ${computeMutedColor(this.config.muted_text_color, color)}; --gcclock-muted-opacity: 1;`
-      : `--gcclock-muted-opacity: ${this.config.muted_text_brightness ?? DEFAULT_CONFIG.muted_text_brightness};`;
-    return `--gcclock-highlight-color: ${color}; ${muted} --gcclock-glow: ${glow};`;
+      ? computeMutedStyle(this.config.muted_text_color, color)
+      : {
+          color: 'var(--primary-text-color)',
+          opacity: this.config.muted_text_brightness ?? DEFAULT_CONFIG.muted_text_brightness,
+        };
+    return `--gcclock-highlight-color: ${color}; --gcclock-muted-color: ${muted.color}; --gcclock-muted-opacity: ${muted.opacity}; --gcclock-glow: ${glow};`;
   }
 
   protected render(): TemplateResult {

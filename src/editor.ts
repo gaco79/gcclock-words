@@ -3,7 +3,7 @@ import { html, LitElement, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { GcclockWordsCardConfig } from './types/config';
-import { computeCssColor, MUTED_DEFAULT, MUTED_PRESETS } from './color';
+import { computeCssColor, MUTED_DEFAULT, MUTED_PRESETS, mutedSwatch } from './color';
 import { DEFAULT_CONFIG } from './const';
 import { LINE_DEFS } from './lang';
 
@@ -70,10 +70,10 @@ const buildSchema = (highlight: string): unknown[] => [
         selector: {
           ui_color: {
             default_color: MUTED_DEFAULT,
-            extra_options: MUTED_PRESETS.map(({ value, label, css }) => ({
+            extra_options: MUTED_PRESETS.map(({ value, label, style }) => ({
               value,
               label,
-              display_color: css(highlight),
+              display_color: mutedSwatch(style(highlight)),
             })),
           },
         },
