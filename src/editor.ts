@@ -15,11 +15,19 @@ const LANGUAGE_OPTIONS = [
 ];
 
 /** Time zone options: the browser's own unless set; any IANA name can also be typed in. */
+const supportedZones: string[] =
+  (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.(
+    'timeZone'
+  ) ?? [];
+
 const TIME_ZONE_OPTIONS = [
   { value: '', label: 'Automatic (browser time zone)' },
   { value: 'server', label: 'Home Assistant server time zone' },
-  ...(typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []).map(
-    (value: string) => ({ value, label: value })
+  ...(supportedZones.includes('UTC') ? supportedZones : ['UTC', ...supportedZones]).map(
+    (value) => ({
+      value,
+      label: value,
+    })
   ),
 ];
 
