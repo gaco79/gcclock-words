@@ -7,7 +7,7 @@ import { ActionConfig, fireEvent, HomeAssistant, LovelaceCardEditor } from 'cust
 import { customElement, state } from 'lit/decorators.js';
 import { CSSResult, html, LitElement, TemplateResult } from 'lit';
 
-import { isWordActive, roundToFive, WordCondition } from './clock';
+import { getTimeInZone, isWordActive, roundToFive, WordCondition } from './clock';
 import { DEFAULT_CONFIG } from './const';
 import { registerFont } from './font';
 import styles from './style';
@@ -42,7 +42,10 @@ export class GcClockWords extends LitElement {
    */
   public set hass(hass: HomeAssistant) {
     const previousLanguage = this._hass?.language;
+    const previousZone = this.config ? this._timeZone : undefined;
     this._hass = hass;
+    // `server` time depends on hass.config, which can arrive after setConfig.
+    if (this.config?.time_zone === 'server' && this._timeZone !== previousZone) this.updateData();
     // The only part of hass the card renders is the UI language, and only when not configured.
     if (!this.config?.language && hass.language !== previousLanguage) {
       this.requestUpdate();
@@ -79,9 +82,7 @@ export class GcClockWords extends LitElement {
       hour = this.config.hour;
       minute = this.config.minute;
     } else {
-      const dateTime = new Date();
-      hour = dateTime.getHours();
-      minute = dateTime.getMinutes();
+      [hour, minute] = getTimeInZone(new Date(), this._timeZone);
     }
 
     // The display depends only on the hour and the minute rounded to 5, so only
@@ -257,6 +258,13 @@ export class GcClockWords extends LitElement {
   /** Config language, else the Home Assistant UI language, else the page language. */
   private get _requestedLanguage(): string {
     return this.config.language || this._hass?.language || document.documentElement.lang || 'en-GB';
+  }
+
+  /** Config `time_zone` (`server` = Home Assistant's), else the browser's local time zone. */
+  private get _timeZone(): string | undefined {
+    const zone = this.config.time_zone;
+    if (zone === 'server') return this._hass?.config?.time_zone;
+    return zone || undefined;
   }
 
   private get _resolvedLanguage(): string | undefined {

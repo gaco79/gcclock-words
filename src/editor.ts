@@ -14,6 +14,23 @@ const LANGUAGE_OPTIONS = [
   ...Object.keys(LINE_DEFS).map((value) => ({ value, label: value })),
 ];
 
+/** Time zone options: the browser's own unless set; any IANA name can also be typed in. */
+const supportedZones: string[] =
+  (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.(
+    'timeZone'
+  ) ?? [];
+
+const TIME_ZONE_OPTIONS = [
+  { value: '', label: 'Automatic (browser time zone)' },
+  { value: 'server', label: 'Home Assistant server time zone' },
+  ...(supportedZones.includes('UTC') ? supportedZones : ['UTC', ...supportedZones]).map(
+    (value) => ({
+      value,
+      label: value,
+    })
+  ),
+];
+
 const SCHEMA = [
   {
     name: '',
@@ -45,6 +62,10 @@ const SCHEMA = [
   {
     name: 'language',
     selector: { select: { mode: 'dropdown', options: LANGUAGE_OPTIONS } },
+  },
+  {
+    name: 'time_zone',
+    selector: { select: { mode: 'dropdown', custom_value: true, options: TIME_ZONE_OPTIONS } },
   },
   {
     name: 'actions',
@@ -102,6 +123,8 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
         return 'Muted Text Brightness';
       case 'language':
         return 'Language';
+      case 'time_zone':
+        return 'Time Zone';
       case 'tap_action':
         return 'Tap Action';
       case 'hold_action':
@@ -131,8 +154,9 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
 
   private _valueChanged(ev: CustomEvent): void {
     const config = { ...ev.detail.value };
-    // "Automatic" is stored as no language at all
+    // "Automatic" is stored as no language / time zone at all
     if (!config.language) delete config.language;
+    if (!config.time_zone) delete config.time_zone;
     fireEvent(this, 'config-changed', { config });
   }
 }

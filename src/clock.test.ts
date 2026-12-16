@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeWords, isWordActive, roundToFive } from './clock';
+import { activeWords, isWordActive, roundToFive, getTimeInZone } from './clock';
 import { LINE_DEFS } from './lang';
 
 const minuteSteps = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
@@ -310,5 +310,21 @@ describe('roundToFive', () => {
     expect(roundToFive(2)).toBe(0);
     expect(roundToFive(3)).toBe(5);
     expect(roundToFive(58)).toBe(60);
+  });
+});
+
+describe('getTimeInZone', () => {
+  const date = new Date('2026-07-01T23:30:00Z');
+
+  it('converts to the requested zone', () => {
+    expect(getTimeInZone(date, 'Europe/London')).toEqual([0, 30]);
+    expect(getTimeInZone(date, 'America/New_York')).toEqual([19, 30]);
+    expect(getTimeInZone(date, 'Asia/Kolkata')).toEqual([5, 0]);
+  });
+
+  it('falls back to local time for an empty or invalid zone', () => {
+    const local: [number, number] = [date.getHours(), date.getMinutes()];
+    expect(getTimeInZone(date)).toEqual(local);
+    expect(getTimeInZone(date, 'Not/AZone')).toEqual(local);
   });
 });
