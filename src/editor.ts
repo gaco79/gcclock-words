@@ -19,7 +19,7 @@ const TIME_ZONE_OPTIONS = [
   { value: '', label: 'Automatic (browser time zone)' },
   { value: 'server', label: 'Home Assistant server time zone' },
   ...(typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []).map(
-    (value) => ({ value, label: value })
+    (value: string) => ({ value, label: value })
   ),
 ];
 
