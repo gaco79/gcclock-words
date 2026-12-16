@@ -17,42 +17,40 @@ export const clockDefinition: ClockDefinition = {
     {
       'es la': { h: [1], next_h_from_minute: nextHour },
       'son las': { h: notOne, next_h_from_minute: nextHour },
+      una: { h: [1], next_h_from_minute: nextHour },
     },
     {
-      una: { h: [1], next_h_from_minute: nextHour },
       dos: { h: [2], next_h_from_minute: nextHour },
       tres: { h: [3], next_h_from_minute: nextHour },
+      cuatro: { h: [4], next_h_from_minute: nextHour },
     },
     {
-      cuatro: { h: [4], next_h_from_minute: nextHour },
       cinco: { h: [5], next_h_from_minute: nextHour },
       seis: { h: [6], next_h_from_minute: nextHour },
+      siete: { h: [7], next_h_from_minute: nextHour },
     },
     {
-      siete: { h: [7], next_h_from_minute: nextHour },
       ocho: { h: [8], next_h_from_minute: nextHour },
       nueve: { h: [9], next_h_from_minute: nextHour },
+      diez: { h: [10], next_h_from_minute: nextHour },
     },
     {
-      diez: { h: [10], next_h_from_minute: nextHour },
       once: { h: [11], next_h_from_minute: nextHour },
       doce: { h: [0], next_h_from_minute: nextHour },
-    },
-    {
       y: { m: [5, 10, 15, 20, 25, 30] },
       menos: { m: [35, 40, 45, 50, 55] },
-      'en punto': { m: [0] },
     },
     {
+      'en punto': { m: [0] },
       cinco: { m: [5, 55] },
+    },
+    {
       diez: { m: [10, 50] },
       cuarto: { m: [15, 45] },
-    },
-    {
       veinte: { m: [20, 40] },
-      media: { m: [30] },
     },
     {
+      media: { m: [30] },
       veinticinco: { m: [25, 35] },
     },
   ],
