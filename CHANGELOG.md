@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file. It is generated
 
 ⚠️ The project is still under active development. Until `1.0.0`, breaking changes can be included in MINOR versions.
 
+## [0.1.0] - 2026-12-16
+
+### Bug Fixes
+
+- **editor:** Type time zone option mapper ([e9cb37b](https://github.com/gaco79/gcclock-words/commit/e9cb37b236e5c3f1dbd1fbff874541b9f36057d1))
+- Refresh time when the server time zone arrives with hass ([cec844b](https://github.com/gaco79/gcclock-words/commit/cec844b800558ec669602080f1a265bd4de45f7e))
+- **editor:** Type time zone list and always offer UTC ([d55d2e6](https://github.com/gaco79/gcclock-words/commit/d55d2e662eebfa22dda6e7b7d1c5e63c7418254c))
+- **editor:** Use home assistant's colour picker for the text colour ([2fef1f8](https://github.com/gaco79/gcclock-words/commit/2fef1f88e0bb2c50f7b077528c0758d592fb24fc))
+- **editor:** Show automatic language and time zone instead of a blank field ([aa01222](https://github.com/gaco79/gcclock-words/commit/aa0122213aaaec5e682ac1e98ddcc301ea60f96b))
+- **editor:** Tidy the colour pickers and the automatic time zone ([cbbd4b5](https://github.com/gaco79/gcclock-words/commit/cbbd4b55ead88bde3212446fcbfbb82b09280c62))
+- Draw muted presets with opacity instead of color-mix() ([2b3df3e](https://github.com/gaco79/gcclock-words/commit/2b3df3e0a0572d848ef263914c98218ceb3aaee2))
+
+### Documentation
+
+- Document theme colours and the muted text colour option ([11818f0](https://github.com/gaco79/gcclock-words/commit/11818f038c29203be93441bcbb7364c25081f331))
+
+### Features
+
+- Bundle the Rubik font instead of loading it from Google ([5e9d01c](https://github.com/gaco79/gcclock-words/commit/5e9d01ca11fe25024acb27e5ed0eec880c48891c))
+- Add time_zone option ([43b10f0](https://github.com/gaco79/gcclock-words/commit/43b10f0e35f34745b174f523b77775bfc2cfa56e))
+- Add rubik font ([da84751](https://github.com/gaco79/gcclock-words/commit/da8475105db94a88c25bcd27d3f56f42c1e8805f))
+- **editor:** Group options into sections with clearer labels and help ([0755b44](https://github.com/gaco79/gcclock-words/commit/0755b44f072d5a2350b906d725321b3bd3807c37))
+- Pick a colour for the background words ([36fc99b](https://github.com/gaco79/gcclock-words/commit/36fc99b8b0da92857a7d6b3e769cf015e76e717d))
+
+### Miscellaneous
+
+- Merge main into feat/bundled-font ([677347f](https://github.com/gaco79/gcclock-words/commit/677347f9a523cc668d0a8288b95b7e9668121eca))
+
+### Other
+
+- Remove duplicate rubik font ([d959218](https://github.com/gaco79/gcclock-words/commit/d95921815ebbf5611136c05a3893835d23016946))
+
+### Styling
+
+- **test:** Remove stray blank line ([a90e0bc](https://github.com/gaco79/gcclock-words/commit/a90e0bc73dcf02672784240f2978880a2bdea132))
 ## [0.0.13] - 2026-12-15
 
 ### Bug Fixes
