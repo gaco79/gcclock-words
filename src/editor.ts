@@ -68,11 +68,6 @@ const SCHEMA = [
     selector: { select: { mode: 'dropdown', custom_value: true, options: TIME_ZONE_OPTIONS } },
   },
   {
-    name: 'load_web_font',
-    selector: { boolean: {} },
-    default: DEFAULT_CONFIG.load_web_font,
-  },
-  {
     name: 'actions',
     type: 'expandable',
     title: 'Actions',
@@ -130,8 +125,6 @@ export class GcclockWordsEditor extends LitElement implements LovelaceCardEditor
         return 'Language';
       case 'time_zone':
         return 'Time Zone';
-      case 'load_web_font':
-        return 'Load Rubik font from Google Fonts';
       case 'tap_action':
         return 'Tap Action';
       case 'hold_action':

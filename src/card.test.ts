@@ -17,7 +17,6 @@ function makeCard(config: Record<string, unknown> = {}): GcClockWords {
     language: 'en-GB',
     hour: 4,
     minute: 0,
-    load_web_font: false,
     ...config,
   } as never);
   return card;
@@ -110,14 +109,14 @@ describe('re-rendering', () => {
     const spy = (card as unknown as { requestUpdate: ReturnType<typeof vi.fn> }).requestUpdate;
     spy.mockClear();
 
-    card.setConfig({ language: 'en-GB', hour: 4, minute: 1, load_web_font: false } as never); // still 0
-    card.setConfig({ language: 'en-GB', hour: 4, minute: 2, load_web_font: false } as never); // still 0
+    card.setConfig({ language: 'en-GB', hour: 4, minute: 1 } as never); // still 0
+    card.setConfig({ language: 'en-GB', hour: 4, minute: 2 } as never); // still 0
     expect(explicitUpdates(card)).toBe(0);
 
-    card.setConfig({ language: 'en-GB', hour: 4, minute: 3, load_web_font: false } as never); // 5
+    card.setConfig({ language: 'en-GB', hour: 4, minute: 3 } as never); // 5
     expect(explicitUpdates(card)).toBe(1);
 
-    card.setConfig({ language: 'en-GB', hour: 5, minute: 3, load_web_font: false } as never); // hour changed
+    card.setConfig({ language: 'en-GB', hour: 5, minute: 3 } as never); // hour changed
     expect(explicitUpdates(card)).toBe(2);
   });
 

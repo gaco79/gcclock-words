@@ -54,7 +54,6 @@ muted_text_brightness: 0.07
 | `muted_text_brightness` | number |                            0.1                            | Any decimal from 0.0 to 1.0. Sets brightness of "background" words                                                                                               |
 | `language`              | string | Your Home Assistant language, or English if not supported | `de`, `en-GB`, `fr`, `nl`, `ru` (regional variants such as `nl-BE` use the base language)                                                                        |
 | `time_zone`             | string |                 Your browser's time zone                  | An IANA time zone name such as `Europe/London`, or `server` for the Home Assistant server's time zone                                                            |
-| `load_web_font`         |  bool  |                           true                            | Loads the Rubik font from Google Fonts. Set to `false` to avoid contacting Google (the card then falls back to a generic sans-serif font)                        |
 
 ## Alternatives
 
