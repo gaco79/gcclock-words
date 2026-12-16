@@ -152,6 +152,40 @@ const specs: Record<string, Spec> = {
       return m === 0 ? `il est ${h} heures` : `il est ${parts[m]} ${h}`;
     },
   },
+  it: {
+    hours: [
+      'dodici',
+      "l'una",
+      'due',
+      'tre',
+      'quattro',
+      'cinque',
+      'sei',
+      'sette',
+      'otto',
+      'nove',
+      'dieci',
+      'undici',
+    ],
+    shiftFrom: 35,
+    phrase: (h, m, hour12) => {
+      const parts: Record<number, string> = {
+        5: 'e cinque',
+        10: 'e dieci',
+        15: 'e un quarto',
+        20: 'e venti',
+        25: 'e venti cinque',
+        30: 'e mezza',
+        35: 'meno venti cinque',
+        40: 'meno venti',
+        45: 'meno un quarto',
+        50: 'meno dieci',
+        55: 'meno cinque',
+      };
+      const hour = hour12 === 1 ? `è ${h}` : `sono le ${h}`;
+      return m === 0 ? `${hour} in punto` : `${hour} ${parts[m]}`;
+    },
+  },
 };
 
 describe.each(Object.keys(specs))('%s', (lang) => {
