@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import './editor';
+import { LANGUAGE_OPTIONS } from './editor';
 
 type Editor = HTMLElement & {
   setConfig: (config: unknown) => void;
@@ -48,6 +48,13 @@ describe('editor', () => {
   it('leaves untouched defaults and automatic settings out of the config', () => {
     const editor = makeEditor({});
     expect(emitted(editor, editor._formData)).toEqual({ type: 'custom:gcclock-words' });
+  });
+
+  it('lists automatic first, then languages in alphabetical order', () => {
+    const [first, ...languages] = LANGUAGE_OPTIONS.map((option) => option.label);
+    expect(first).toBe('Automatic (Home Assistant language)');
+    expect(languages).toEqual([...languages].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(languages.length).toBeGreaterThan(1);
   });
 
   it('keeps defaults the user set themselves', () => {
